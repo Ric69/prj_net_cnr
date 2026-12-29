@@ -1,0 +1,155 @@
+@page "/referentielskb"
+@{
+    ViewData["Title"] = "Référentiel KB – consultation";
+}
+
+<div class="kb-browse">
+    <div class="d-flex justify-content-between align-items-center mb-3">
+        <h3 class="mb-0">Référentiel KB – consultation</h3>
+        <div class="d-flex gap-2">
+            <button id="btnClearFilters" class="btn btn-outline-secondary btn-sm">Effacer les filtres</button>
+            <button id="btnRefresh" class="btn btn-outline-primary btn-sm">Rafraîchir</button>
+            <a id="btnExportCsv" class="btn btn-success btn-sm" href="#">Export CSV (filtré)</a>
+        </div>
+    </div>
+
+    <div class="d-flex gap-3 align-items-center mb-2">
+        <span id="lblCount" class="text-muted small"></span>
+        <span id="lblStatus" class="small" aria-live="polite"></span>
+    </div>
+
+    <div id="tblKb"></div>
+</div>
+
+@section Scripts {
+    <script>
+        (() => {
+            const API = '@(Url.Content("~/api/referentiel-kb"))';
+
+            const lblCount   = document.getElementById('lblCount');
+            const lblStatus  = document.getElementById('lblStatus');
+            const btnExport  = document.getElementById('btnExportCsv');
+
+            const setStatus = (msg, cls = 'text-muted') => {
+                lblStatus.className = 'small ' + cls;
+                lblStatus.textContent = msg;
+            };
+
+            // Filtres saisis dans les en-têtes de colonnes (headerFilter)
+            const headerFilters = new Map();
+
+            function filtersQuery() {
+                const qs = new URLSearchParams();
+                headerFilters.forEach((v, k) => { if (v !== '' && v != null) qs.set(k, v); });
+                return qs;
+            }
+
+            const col = (title, field, opts = {}) => ({
+                title,
+                field,
+                headerFilter: "input",
+                minWidth: 110,
+                ...opts
+            });
+
+            const table = new Tabulator("#tblKb", {
+                layout: "fitDataStretch",
+                height: "75vh",
+                placeholder: "Aucune donnée",
+                pagination: true,
+                paginationMode: "remote",
+                sortMode: "remote",
+                paginationSize: 50,
+                paginationSizeSelector: [25, 50, 100, 250],
+                ajaxURL: `${API}/data`,
+                ajaxRequestFunc: function (url, config, params) {
+                    const qs = filtersQuery();
+                    qs.set('page', params.page || 1);
+                    qs.set('size', params.size || 50);
+                    if (params.sort && params.sort.length) {
+                        qs.set('sortField', params.sort[0].field);
+                        qs.set('sortDir',   params.sort[0].dir);
+                    }
+                    return fetch(`${url}?${qs}`).then(r => {
+                        if (!r.ok) throw new Error('data : ' + r.status);
+                        return r.json();
+                    });
+                },
+                ajaxResponse: function (url, params, response) {
+                    lblCount.textContent = `${response.total} enregistrement(s)`;
+                    return { last_page: response.last_page, data: response.data };
+                },
+                columns: [
+                    col("Hôte ID",   "HostId",   { width: 100, hozAlign: "center", frozen: true }),
+                    col("Service ID", "ServiceId", { width: 110, hozAlign: "center", frozen: true }),
+                    col("Hôte",      "HostName", { width: 220, frozen: true }),
+                    col("Alias",     "HostAlias", { width: 220 }),
+                    col("Service",   "ServiceName", { width: 200 }),
+
+                    { title: "Hermès", columns: [
+                        col("Service ITSM", "ItsmService",  { width: 180 }),
+                        col("CI",           "ItsmCi",       { width: 180 }),
+                        col("Matériel",     "ItsmMaterial", { width: 180 }),
+                        col("Nv1 Groupe",   "ItsmNv1Group", { width: 170 }),
+                        col("Nv1 Action",   "ItsmNv1Action",{ width: 170 }),
+                        col("Nv2 Groupe",   "ItsmNv2Group", { width: 170 }),
+                        col("Nv2 Action",   "ItsmNv2Action",{ width: 170 }),
+                        col("Nv3 Groupe",   "ItsmNv3Group", { width: 170 }),
+                        col("Nv3 Action",   "ItsmNv3Action",{ width: 170 }),
+                        col("Nv4 Groupe",   "ItsmNv4Group", { width: 170 }),
+                        col("Nv4 Action",   "ItsmNv4Action",{ width: 170 })
+                    ]},
+
+                    { title: "Centreon", columns: [
+                        col("Check int.",  "CheckInterval",   { width: 120, hozAlign: "center" }),
+                        col("Retry int.",  "RetryInterval",   { width: 120, hozAlign: "center" }),
+                        col("Max att.",    "MaxCheckAttempts",{ width: 120, hozAlign: "center" }),
+                        col("Warning",     "Warning",         { width: 150 }),
+                        col("Critical",    "Critical",        { width: 150 })
+                    ]},
+
+                    col("Modifié le", "LastUpdated", { width: 170 }),
+                    col("Par",        "UserName",    { width: 150 })
+                ]
+            });
+
+            // ---- Filtres d'en-tête -> paramètres serveur ----
+            // Correspondance champ Tabulator -> paramètre attendu par l'API
+            const FILTER_MAP = {
+                HostId: 'hostId',
+                ServiceId: 'serviceId',
+                HostName: 'hostName',
+                HostAlias: 'hostAlias'
+            };
+
+            table.on("headerFilter", (filters) => {
+                headerFilters.clear();
+                filters.forEach(f => {
+                    const key = FILTER_MAP[f.field];
+                    if (key) headerFilters.set(key, String(f.value ?? '').trim());
+                });
+                table.setPage(1);
+                table.replaceData();
+            });
+
+            document.getElementById('btnClearFilters').addEventListener('click', () => {
+                table.clearHeaderFilter();
+                headerFilters.clear();
+                table.setPage(1);
+                table.replaceData();
+            });
+
+            document.getElementById('btnRefresh').addEventListener('click', () => {
+                table.replaceData();
+            });
+
+            btnExport.addEventListener('click', (e) => {
+                e.preventDefault();
+                window.location.href = `${API}/export?${filtersQuery()}`;
+            });
+
+            table.on("dataLoaded", () => setStatus(''));
+            table.on("dataLoadError", (err) => setStatus('Erreur chargement : ' + err, 'text-danger'));
+        })();
+    </script>
+}
