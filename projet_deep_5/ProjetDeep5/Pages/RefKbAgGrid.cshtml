@@ -1,0 +1,435 @@
+@page "/refkb-ag-grid"
+@model ProjetDeep5.Pages.RefKbAgGridModel
+@{
+    ViewData["Title"] = "Référentiel KB – variante AG Grid";
+}
+
+@*
+    =====================================================================
+    MÊME page que /refkb, mais le tableau est rendu par AG Grid
+    (ag-grid-community 31.3.4, servi localement) au lieu de Tabulator.
+
+    Points clés :
+      - chargement unique de /api/referentiel-kb/all  (aucun filtre actif)
+      - les 4 listes déroulantes filtrent EN MÉMOIRE via l'API AG Grid
+        (setGridOption('quickFilterText') / rowData filtré) : aucune requête
+        réseau, donc aucun blocage.
+      - AG Grid gère nativement : tri, redimensionnement, déplacement des
+        colonnes, colonnes figées, pagination, export CSV/Excel.
+    =====================================================================
+*@
+
+<link rel="stylesheet" href="~/js/ag-grid/ag-grid.css" />
+<link rel="stylesheet" href="~/js/ag-grid/ag-theme-quartz.css" />
+
+<div class="kb-query">
+
+    <div class="kb-head">
+        <h3 class="kb-title">Référentiel KB – Centreon <span class="kb-badge">AG Grid</span></h3>
+        <div class="kb-toolbar">
+            <button id="btnReset" class="btn btn-outline-secondary btn-sm" type="button">
+                <i class="fa-solid fa-eraser"></i> Réinitialiser les filtres
+            </button>
+            <button id="btnRefresh" class="btn btn-outline-primary btn-sm" type="button">
+                <i class="fa-solid fa-rotate"></i> Rafraîchir
+            </button>
+            <button id="btnExportCsv" class="btn btn-success btn-sm" type="button">
+                <i class="fa-solid fa-file-csv"></i> Export CSV
+            </button>
+        </div>
+    </div>
+
+    <div class="kb-filters">
+        <div class="kb-filter kb-filter-id">
+            <label class="form-label" for="selHostId">host_id</label>
+            <select id="selHostId" class="form-select kb-select"><option value="">— Tous —</option></select>
+        </div>
+        <div class="kb-filter kb-filter-id">
+            <label class="form-label" for="selServiceId">service_id</label>
+            <select id="selServiceId" class="form-select kb-select"><option value="">— Tous —</option></select>
+        </div>
+        <div class="kb-filter kb-filter-wide">
+            <label class="form-label" for="selHostName">host_name</label>
+            <select id="selHostName" class="form-select kb-select"><option value="">— Tous —</option></select>
+        </div>
+        <div class="kb-filter kb-filter-wide">
+            <label class="form-label" for="selHostAlias">host_alias</label>
+            <select id="selHostAlias" class="form-select kb-select"><option value="">— Tous —</option></select>
+        </div>
+
+        <div class="kb-filter-status">
+            <span id="lblCount" class="text-muted small"></span>
+            <span id="lblStatus" class="small" aria-live="polite"></span>
+        </div>
+    </div>
+
+    <div id="gridKb" class="ag-theme-quartz" style="height: 68vh; width: 100%;"></div>
+</div>
+
+<!-- ===================== Panneau d'édition d'une ligne ===================== -->
+<div class="offcanvas offcanvas-end kb-offcanvas" tabindex="-1" id="editPanel">
+    <div class="offcanvas-header">
+        <h5 class="offcanvas-title">Éditer la ligne <span id="editTitle"></span></h5>
+        <button type="button" class="btn-close" data-bs-dismiss="offcanvas" aria-label="Fermer"></button>
+    </div>
+
+    <div class="offcanvas-body">
+        <form id="editForm" class="row g-2">
+            <input type="hidden" id="f_KBid" />
+            <input type="hidden" id="f_RowVersion" />
+
+            <div class="col-12 kb-section-title">Hermès</div>
+            <div class="col-12"><label class="form-label" for="f_ItsmService">Service ITSM</label><input class="form-control" id="f_ItsmService" /></div>
+            <div class="col-12"><label class="form-label" for="f_ItsmCi">CI</label><input class="form-control" id="f_ItsmCi" /></div>
+            <div class="col-12"><label class="form-label" for="f_ItsmMaterial">Matériel</label><input class="form-control" id="f_ItsmMaterial" /></div>
+            <div class="col-6"><label class="form-label" for="f_ItsmNv1Group">Niv. 1 – Groupe</label><input class="form-control" id="f_ItsmNv1Group" /></div>
+            <div class="col-6"><label class="form-label" for="f_ItsmNv1Action">Niv. 1 – Action</label><input class="form-control" id="f_ItsmNv1Action" /></div>
+            <div class="col-6"><label class="form-label" for="f_ItsmNv2Group">Niv. 2 – Groupe</label><input class="form-control" id="f_ItsmNv2Group" /></div>
+            <div class="col-6"><label class="form-label" for="f_ItsmNv2Action">Niv. 2 – Action</label><input class="form-control" id="f_ItsmNv2Action" /></div>
+            <div class="col-6"><label class="form-label" for="f_ItsmNv3Group">Niv. 3 – Groupe</label><input class="form-control" id="f_ItsmNv3Group" /></div>
+            <div class="col-6"><label class="form-label" for="f_ItsmNv3Action">Niv. 3 – Action</label><input class="form-control" id="f_ItsmNv3Action" /></div>
+            <div class="col-6"><label class="form-label" for="f_ItsmNv4Group">Niv. 4 – Groupe</label><input class="form-control" id="f_ItsmNv4Group" /></div>
+            <div class="col-6"><label class="form-label" for="f_ItsmNv4Action">Niv. 4 – Action</label><input class="form-control" id="f_ItsmNv4Action" /></div>
+
+            <div class="col-12 kb-section-title">Centreon</div>
+            <div class="col-4"><label class="form-label" for="f_HostId">host_id</label><input class="form-control" id="f_HostId" type="number" /></div>
+            <div class="col-4"><label class="form-label" for="f_ServiceId">service_id</label><input class="form-control" id="f_ServiceId" type="number" /></div>
+            <div class="col-4"><label class="form-label" for="f_IsAvailabled">Actif (0/1)</label><input class="form-control" id="f_IsAvailabled" type="number" /></div>
+            <div class="col-6"><label class="form-label" for="f_HostName">host_name</label><input class="form-control" id="f_HostName" /></div>
+            <div class="col-6"><label class="form-label" for="f_HostAlias">host_alias</label><input class="form-control" id="f_HostAlias" /></div>
+            <div class="col-12"><label class="form-label" for="f_ServiceName">service_name</label><input class="form-control" id="f_ServiceName" /></div>
+            <div class="col-4"><label class="form-label" for="f_HostEnabled">host_enabled</label><input class="form-control" id="f_HostEnabled" type="number" /></div>
+            <div class="col-4"><label class="form-label" for="f_ServiceEnabled">service_enabled</label><input class="form-control" id="f_ServiceEnabled" type="number" /></div>
+            <div class="col-4"><label class="form-label" for="f_CheckInterval">check_interval</label><input class="form-control" id="f_CheckInterval" /></div>
+            <div class="col-4"><label class="form-label" for="f_RetryInterval">retry_interval</label><input class="form-control" id="f_RetryInterval" /></div>
+            <div class="col-4"><label class="form-label" for="f_MaxCheckAttempts">max_check_attempts</label><input class="form-control" id="f_MaxCheckAttempts" /></div>
+            <div class="col-4"><label class="form-label" for="f_Warning">warning</label><input class="form-control" id="f_Warning" /></div>
+            <div class="col-6"><label class="form-label" for="f_Critical">critical</label><input class="form-control" id="f_Critical" /></div>
+            <div class="col-6"><label class="form-label" for="f_UserName">modifié par</label><input class="form-control" id="f_UserName" /></div>
+
+            <div class="col-12 mt-3 d-flex gap-2 align-items-center">
+                <button type="submit" class="btn btn-primary btn-sm">Enregistrer</button>
+                <button type="button" class="btn btn-secondary btn-sm" data-bs-dismiss="offcanvas">Annuler</button>
+                <span id="editMsg" class="small"></span>
+            </div>
+        </form>
+    </div>
+</div>
+
+@section Scripts {
+    <script src="~/js/ag-grid/ag-grid-community.min.noStyle.js"></script>
+    <script>
+        (() => {
+            const API = '@(Url.Content("~/api/referentiel-kb"))';
+
+            const selHostId    = document.getElementById('selHostId');
+            const selServiceId = document.getElementById('selServiceId');
+            const selHostName  = document.getElementById('selHostName');
+            const selHostAlias = document.getElementById('selHostAlias');
+
+            const lblCount  = document.getElementById('lblCount');
+            const lblStatus = document.getElementById('lblStatus');
+
+            const setStatus = (msg, cls = 'text-muted') => {
+                lblStatus.className = 'small ' + cls;
+                lblStatus.textContent = msg;
+            };
+
+            let allRows  = [];
+            let filtered = [];
+            let loaded   = false;
+
+            /* -------------------------------------------------------------
+               DÉFINITION DES COLONNES (titres en français)
+               ------------------------------------------------------------- */
+            const C = (headerName, field, extra = {}) => ({
+                headerName, field,
+                minWidth: 90,
+                resizable: true,
+                sortable: true,
+                filter: 'agTextColumnFilter',
+                ...extra
+            });
+
+            const columnDefs = [
+                {
+                    headerName: '', field: 'action', width: 70,
+                    lockPosition: 'left', sortable: false, filter: false,
+                    pinned: 'left',
+                    cellRenderer: () =>
+                        `<button type="button" title="Éditer la ligne" class="btn-edit"><i class="fa-solid fa-pencil"></i></button>`
+                },
+
+                // ---- colonnes de filtrage : figées à gauche ----
+                C('Hôte ID',    'HostId',    { width: 90,  pinned: 'left', lockPosition: true, filter: 'agNumberColumnFilter' }),
+                C('Service ID', 'ServiceId', { width: 100, pinned: 'left', lockPosition: true, filter: 'agNumberColumnFilter' }),
+                C('Hôte',       'HostName',  { width: 200, pinned: 'left', lockPosition: true }),
+                C('Alias',      'HostAlias', { width: 200, pinned: 'left', lockPosition: true }),
+
+                C('Service', 'ServiceName', { width: 170 }),
+
+                { headerName: 'Hermès', headerClass: 'kb-group-hermes', children: [
+                    C('Service ITSM', 'ItsmService',  { minWidth: 160 }),
+                    C('CI',           'ItsmCi',       { minWidth: 160 }),
+                    C('Matériel',     'ItsmMaterial', { minWidth: 160 }),
+                    C('Niv. 1 – Groupe', 'ItsmNv1Group',  { minWidth: 140 }),
+                    C('Niv. 1 – Action', 'ItsmNv1Action', { minWidth: 160 }),
+                    C('Niv. 2 – Groupe', 'ItsmNv2Group',  { minWidth: 140 }),
+                    C('Niv. 2 – Action', 'ItsmNv2Action', { minWidth: 160 }),
+                    C('Niv. 3 – Groupe', 'ItsmNv3Group',  { minWidth: 140 }),
+                    C('Niv. 3 – Action', 'ItsmNv3Action', { minWidth: 160 }),
+                    C('Niv. 4 – Groupe', 'ItsmNv4Group',  { minWidth: 140 }),
+                    C('Niv. 4 – Action', 'ItsmNv4Action', { minWidth: 160 })
+                ]},
+
+                { headerName: 'Centreon', headerClass: 'kb-group-centreon', children: [
+                    C('Actif', 'IsAvailabled', {
+                        width: 80, filter: false,
+                        valueFormatter: p => p.value == 1 ? 'Oui' : (p.value == 0 ? 'Non' : '')
+                    }),
+                    C('Intervalle de contrôle', 'CheckInterval',   { minWidth: 120 }),
+                    C('Intervalle de reprise',  'RetryInterval',   { minWidth: 120 }),
+                    C('Tentatives max',         'MaxCheckAttempts',{ minWidth: 120 }),
+                    C('Délai total avant incident (min)', 'calculInterval', {
+                        minWidth: 150, filter: false,
+                        valueGetter: p => (Number(p.data.MaxCheckAttempts) - 1) * Number(p.data.RetryInterval)
+                    }),
+                    C('Alerte (warning)',    'Warning',  { width: 140 }),
+                    C('Critique (critical)', 'Critical', { width: 140 })
+                ]},
+
+                C('Modifié le',  'LastUpdated', { width: 170 }),
+                C('Modifié par', 'UserName',    { width: 160 })
+            ];
+
+            /* -------------------------------------------------------------
+               GRILLE
+               ------------------------------------------------------------- */
+            const gridOptions = {
+                columnDefs,
+                rowData: [],
+                defaultColDef: { resizable: true, sortable: true, filter: true },
+                animateRows: true,
+                pagination: true,
+                paginationPageSize: 50,
+                paginationPageSizeSelector: [25, 50, 100, 250],
+                suppressFieldDotNotation: true,
+                rowHeight: 28,
+                headerHeight: 34,
+                onCellClicked: e => {
+                    if (e.event && e.event.target.closest('.btn-edit')) openEdit(e.data.KBid);
+                },
+                // Ordre / largeurs / tri mémorisés
+                getRowId: p => String(p.data.KBid)
+            };
+
+            const gridApi = agGrid.createGrid(document.getElementById('gridKb'), gridOptions);
+
+            /* -------------------------------------------------------------
+               LISTES DÉROULANTES — cascade en mémoire
+               ------------------------------------------------------------- */
+            function currentFilters() {
+                return {
+                    hostId:    selHostId.value    || null,
+                    serviceId: selServiceId.value || null,
+                    hostName:  selHostName.value  || null,
+                    hostAlias: selHostAlias.value || null
+                };
+            }
+
+            function fillSelect(el, values, placeholder) {
+                const previous = el.value;
+                el.innerHTML = '';
+                el.appendChild(new Option(placeholder, ''));
+                values.forEach(v => el.appendChild(new Option(v, v)));
+                el.value = values.map(String).includes(previous) ? previous : '';
+            }
+
+            const uniq = arr => [...new Set(arr.filter(v => v !== null && v !== undefined && v !== ''))]
+                                 .sort((a, b) => (a > b) - (a < b));
+
+            function refreshOptionsLocal() {
+                const f = currentFilters();
+                const upstream = allRows.filter(r =>
+                    (!f.hostId    || r.HostId == f.hostId) &&
+                    (!f.serviceId || r.ServiceId == f.serviceId) &&
+                    (!f.hostName  || r.HostName === f.hostName));
+
+                fillSelect(selHostId,    uniq(allRows.map(r => r.HostId)),     '— Tous —');
+                fillSelect(selServiceId, uniq(upstream.map(r => r.ServiceId)), '— Tous —');
+                fillSelect(selHostName,  uniq(upstream.map(r => r.HostName)),  '— Tous —');
+                fillSelect(selHostAlias, uniq(upstream.map(r => r.HostAlias)), '— Tous —');
+
+                if (f.hostId)    selHostId.value    = f.hostId;
+                if (f.serviceId) selServiceId.value = f.serviceId;
+                if (f.hostName)  selHostName.value  = f.hostName;
+                if (f.hostAlias) selHostAlias.value = f.hostAlias;
+            }
+
+            /* -------------------------------------------------------------
+               FILTRAGE LOCAL
+               ------------------------------------------------------------- */
+            function applyFilters() {
+                const f = currentFilters();
+
+                filtered = allRows.filter(r =>
+                    (!f.hostId    || r.HostId == f.hostId) &&
+                    (!f.serviceId || r.ServiceId == f.serviceId) &&
+                    (!f.hostName  || r.HostName === f.hostName) &&
+                    (!f.hostAlias || r.HostAlias === f.hostAlias));
+
+                gridApi.setGridOption('rowData', filtered);
+                lblCount.textContent = `${filtered.length} enregistrement(s) sur ${allRows.length}`;
+                setStatus('');
+            }
+
+            function onFilterChange() {
+                if (!loaded) return;
+                refreshOptionsLocal();
+                applyFilters();
+            }
+
+            selHostId.addEventListener('change', () => {
+                selServiceId.value = selHostName.value = selHostAlias.value = '';
+                onFilterChange();
+            });
+            selServiceId.addEventListener('change', () => {
+                selHostName.value = selHostAlias.value = '';
+                onFilterChange();
+            });
+            selHostName.addEventListener('change', () => {
+                selHostAlias.value = '';
+                onFilterChange();
+            });
+            selHostAlias.addEventListener('change', onFilterChange);
+
+            document.getElementById('btnReset').addEventListener('click', () => {
+                selHostId.value = selServiceId.value = selHostName.value = selHostAlias.value = '';
+                onFilterChange();
+            });
+
+            /* -------------------------------------------------------------
+               CHARGEMENT
+               ------------------------------------------------------------- */
+            async function loadAll(showMessage = false) {
+                if (showMessage) setStatus('Chargement…');
+                const r = await fetch(`${API}/all`);
+                if (!r.ok) throw new Error('all : ' + r.status);
+                const payload = await r.json();
+
+                allRows = payload.data || [];
+                loaded = true;
+
+                filtered = allRows;
+                gridApi.setGridOption('rowData', allRows);
+                lblCount.textContent = `${allRows.length} enregistrement(s)`;
+
+                refreshOptionsLocal();
+                setStatus('');
+            }
+
+            document.getElementById('btnRefresh').addEventListener('click', async () => {
+                try { await loadAll(true); }
+                catch (err) { setStatus('Erreur chargement : ' + err.message, 'text-danger'); }
+            });
+
+            /* -------------------------------------------------------------
+               EXPORT CSV (AG Grid)
+               ------------------------------------------------------------- */
+            document.getElementById('btnExportCsv').addEventListener('click', () => {
+                gridApi.exportDataAsCsv({
+                    fileName: 'centreon_referentiel_kb.csv',
+                    columnSeparator: ';'
+                });
+            });
+
+            /* -------------------------------------------------------------
+               ÉDITION
+               ------------------------------------------------------------- */
+            const editPanel = new bootstrap.Offcanvas(document.getElementById('editPanel'));
+            const editMsg = document.getElementById('editMsg');
+
+            const FIELDS = [
+                'ItsmService', 'ItsmCi', 'ItsmMaterial',
+                'ItsmNv1Group', 'ItsmNv1Action', 'ItsmNv2Group', 'ItsmNv2Action',
+                'ItsmNv3Group', 'ItsmNv3Action', 'ItsmNv4Group', 'ItsmNv4Action',
+                'IsAvailabled', 'UserName',
+                'HostId', 'ServiceId', 'HostName', 'HostAlias', 'HostEnabled',
+                'ServiceName', 'ServiceEnabled', 'CheckInterval', 'RetryInterval',
+                'MaxCheckAttempts', 'Warning', 'Critical'
+            ];
+
+            async function openEdit(id) {
+                editMsg.textContent = '';
+                editMsg.className = 'small';
+
+                const r = await fetch(`${API}/row/${id}`);
+                if (!r.ok) { setStatus('Ligne introuvable.', 'text-danger'); return; }
+                const row = await r.json();
+
+                document.getElementById('editTitle').textContent = '#' + row.KBid;
+                document.getElementById('f_KBid').value = row.KBid;
+                document.getElementById('f_RowVersion').value = row.RowVersion || '';
+                FIELDS.forEach(f => {
+                    const el = document.getElementById('f_' + f);
+                    if (el) el.value = row[f] ?? '';
+                });
+                editPanel.show();
+            }
+
+            document.getElementById('editForm').addEventListener('submit', async e => {
+                e.preventDefault();
+                const id = Number(document.getElementById('f_KBid').value);
+                const payload = { RowVersion: document.getElementById('f_RowVersion').value };
+
+                FIELDS.forEach(f => {
+                    const el = document.getElementById('f_' + f);
+                    if (!el) return;
+                    payload[f] = (el.type === 'number')
+                        ? (el.value === '' ? null : Number(el.value))
+                        : el.value;
+                });
+
+                try {
+                    const r = await fetch(`${API}/${id}`, {
+                        method: 'PUT',
+                        headers: { 'Content-Type': 'application/json' },
+                        body: JSON.stringify(payload)
+                    });
+                    const res = await r.json();
+
+                    if (!r.ok || res.error) {
+                        editMsg.className = 'small text-danger';
+                        editMsg.textContent = res.error || ('Erreur ' + r.status);
+                        return;
+                    }
+
+                    editMsg.className = 'small text-success';
+                    editMsg.textContent = 'Enregistré';
+                    document.getElementById('f_RowVersion').value = res.rowVersion || '';
+
+                    const row = allRows.find(x => x.KBid === id);
+                    if (row) Object.assign(row, payload, { RowVersion: res.rowVersion || payload.RowVersion });
+
+                    applyFilters();
+                    refreshOptionsLocal();
+                    setTimeout(() => editPanel.hide(), 600);
+                } catch (err) {
+                    editMsg.className = 'small text-danger';
+                    editMsg.textContent = 'Échec : ' + err.message;
+                }
+            });
+
+            /* -------------------------------------------------------------
+               DÉMARRAGE
+               ------------------------------------------------------------- */
+            (async () => {
+                try {
+                    await loadAll(true);
+                } catch (err) {
+                    setStatus('Erreur chargement : ' + err.message, 'text-danger');
+                }
+            })();
+        })();
+    </script>
+}

@@ -1,0 +1,475 @@
+html {
+    font-size: 14px;
+}
+
+@media (min-width: 768px) {
+    html {
+        font-size: 16px;
+    }
+}
+
+.btn:focus,
+.btn:active:focus,
+.btn-link.nav-link:focus,
+.form-control:focus,
+.form-check-input:focus {
+    box-shadow: 0 0 0 0.1rem white, 0 0 0 0.25rem #258cfb;
+}
+
+html {
+    position: relative;
+    min-height: 100%;
+}
+
+body {
+    margin-bottom: 60px;
+    overflow-x: hidden;
+    overflow-y: auto;
+}
+
+.form-floating>.form-control-plaintext::placeholder,
+.form-floating>.form-control::placeholder {
+    color: var(--bs-secondary-color);
+    text-align: end;
+}
+
+.form-floating>.form-control-plaintext:focus::placeholder,
+.form-floating>.form-control:focus::placeholder {
+    text-align: start;
+}
+
+
+.btn-edit {
+    /*    color: #00f;
+    color: #fff;*/
+    background-color: #258cfb;
+    border-radius: 50%;
+    width: 32px;
+    height: 32px;
+    padding: 6px;
+}
+
+.btn-edit:hover {
+    background-color: #0f0;
+}
+
+.fa-pencil {
+    color: #fff;
+    /*background-color: #fff;*/
+}
+
+.fa-pencil:hover {
+    color: #0f0;
+    /*background-color: #fff;*/
+}
+
+/*.btn-edit svg {
+        color: #fff;*/
+/*background-color: #fff;*/
+/*}*/
+
+
+
+/*.btn-edit svg:hover {
+        color: #0f0;*/
+/*background-color: #fff;*/
+/*}*/
+
+.kb-browse {
+    color: #000;
+}
+
+#tblKb {
+    width: 100%;
+    max-width: 2000px;
+    padding: 5px 40px 5px 40px;
+}
+
+.container {
+    margin: 0;
+    width: 100%;
+    max-width: 2000px;
+}
+
+
+.selrow1 {
+    display: inline-block;
+    width: 1500px;
+    padding: 20px;
+    overflow: hidden;
+}
+
+.selcol-1 {
+    float: left;
+    margin-left: 60px;
+    /*display: block;*/
+    width: 10%;
+}
+
+.selcol-2 {
+    float: left;
+    margin-left: 20px;
+    /*display: block;*/
+    width: 10%;
+}
+
+.selcol-3 {
+    float: left;
+    margin-left: 20px;
+    /*display: block;*/
+    width: 15%;
+}
+
+.selcol-4 {
+    float: left;
+    margin-left: 20px;
+    /*display: block;*/
+    width: 20%;
+}
+
+/*
+.form-select {
+    width: 60px;
+    font-size: 12px;
+}*/
+
+.form-select1 {
+    width: 60px;
+    font-size: 12px;
+}
+
+.form-select2 {
+    width: 120px;
+    font-size: 12px;
+}
+
+
+.kb-query {
+    width: auto;
+    max-width: 2000px;
+    color: #000;
+    font-size: 12px;
+    padding: 5px 40px 12px 40px;
+    overflow: visible;
+}
+
+.tabulator-header {
+    font-size: 10px;
+}
+
+.tabulator-cell {
+    font-size: 10px;
+}
+
+.tabulator-col-content {
+    font-size: 11px;
+}
+
+#tblKb>div.tabulator-header>div>div.tabulator-headers>div {
+    height: 110px;
+}
+
+#tblKb>div.tabulator-header>div>div.tabulator-headers>div input {
+    height: 20px;
+    font-size: 10px;
+}
+
+
+
+.tabulator-tableholder {
+    color: #000;
+}
+
+.text-muted {
+    color: #ffd800;
+}
+
+/* =========================================================================
+   Projet2 — barre de filtres : 4 listes déroulantes sur UNE SEULE LIGNE
+   Les largeurs sont pilotées par ces variables, modifiables ici :
+     --kb-filter-id-width   : largeur des 2 premières listes (host_id, service_id)
+     --kb-filter-wide-width : largeur des 2 dernières (host_name, host_alias)
+   ========================================================================= */
+.kb-filters {
+    --kb-filter-id-width: 80px;
+    --kb-filter-wide-width: 120px;
+    --kb-filter-gap: 16px;
+
+    display: flex;
+    flex-wrap: nowrap;
+    align-items: flex-end;
+    gap: var(--kb-filter-gap);
+    margin-bottom: 12px;
+    margin-left:70px;
+}
+
+.kb-filter {
+    display: flex;
+    flex-direction: column;
+    flex: 0 0 auto;
+    min-width: 0;
+}
+
+/* 2 premières listes : 80px */
+.kb-filter-id {
+    width: var(--kb-filter-id-width);
+}
+
+/* 2 dernières listes : 120px */
+.kb-filter-wide {
+    width: var(--kb-filter-wide-width);
+}
+
+.kb-filter .form-label {
+    font-size: 10px;
+    line-height: 1.1;
+    margin-bottom: 2px;
+    margin-right: 70px;
+    white-space: nowrap;
+    overflow: hidden;
+    text-overflow: ellipsis;
+}
+
+.form-label {
+    min-width: 120px;
+}
+
+
+.kb-select {
+    width: 100%;
+    font-size: 10px;
+    padding: 2px 4px;
+    height: 26px;
+    border-radius: 4px;
+    border: 1px solid #ced4da;
+    background-color: #fff;
+    color: #000;
+}
+
+.kb-select:focus {
+    outline: none;
+    border-color: #258cfb;
+    box-shadow: 0 0 0 2px rgba(37, 140, 251, .25);
+}
+    /* =========================================================================
+   Bouton « Éditer » de la colonne action (plus fun)
+   ========================================================================= */
+    .btn-edit {
+        position: relative;
+        display: inline-flex;
+        align-items: center;
+        justify-content: center;
+        width: 30px;
+        height: 30px;
+        padding: 0;
+        border: none;
+        border-radius: 50%;
+        cursor: pointer;
+        color: #fff;
+        background: linear-gradient(135deg, #258cfb 0%, #7b5cff 100%);
+        box-shadow: 0 2px 6px rgba(37, 140, 251, .35);
+        transition: transform .18s ease, box-shadow .18s ease, background .25s ease;
+    }
+
+        .btn-edit i {
+            font-size: 12px;
+            pointer-events: none;
+            transition: transform .25s ease;
+        }
+
+        .btn-edit:hover {
+            transform: translateY(-2px) scale(1.12);
+            background: linear-gradient(135deg, #00d26a 0%, #16a34a 100%);
+            box-shadow: 0 4px 12px rgba(0, 210, 106, .45);
+        }
+
+            .btn-edit:hover i {
+                transform: rotate(-18deg);
+            }
+
+        .btn-edit:active {
+            transform: scale(.94);
+        }
+        /* halo qui pulse au survol */
+        .btn-edit::after {
+            content: "";
+            position: absolute;
+            inset: -4px;
+            border-radius: 50%;
+            border: 2px solid rgba(37, 140, 251, .45);
+            opacity: 0;
+            transform: scale(.8);
+            transition: opacity .25s ease, transform .25s ease;
+        }
+
+        .btn-edit:hover::after {
+            opacity: 1;
+            transform: scale(1.05);
+            animation: kb-edit-pulse 1.1s ease-in-out infinite;
+        }
+
+    @keyframes kb-edit-pulse {
+
+        0%, 100% {
+            box-shadow: 0 0 0 0 rgba(0, 210, 106, .35);
+        }
+
+        50% {
+            box-shadow: 0 0 0 6px rgba(0, 210, 106, 0);
+        }
+    }
+
+/* =========================================================================
+   ProjetDeep5 — en-tête de page et barre d'outils
+   ========================================================================= */
+.kb-head {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    gap: 16px;
+    margin-bottom: 14px;
+    padding-left: 70px;
+}
+
+.kb-title {
+    margin: 0;
+    font-size: 20px;
+    font-weight: 600;
+    letter-spacing: -.2px;
+    white-space: nowrap;
+}
+
+.kb-toolbar {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 8px;
+    justify-content: flex-end;
+}
+
+.kb-toolbar .btn {
+    display: inline-flex;
+    align-items: center;
+    gap: 6px;
+    font-size: 12px;
+    padding: 5px 10px;
+    border-radius: 6px;
+}
+
+.kb-toolbar .btn i {
+    font-size: 11px;
+}
+
+/* Zone d'état (compteur + message) alignée à droite des listes */
+.kb-filter-status {
+    display: flex;
+    flex-direction: column;
+    justify-content: flex-end;
+    margin-left: auto;
+    text-align: right;
+    min-width: 220px;
+    font-size: 11px;
+    line-height: 1.3;
+}
+
+/* =========================================================================
+   ProjetDeep5 — tableau
+   ========================================================================= */
+#tblKb {
+    width: 100%;
+    max-width: 2000px;
+    padding: 0;
+}
+
+#tblKb .tabulator {
+    border-radius: 8px;
+    border: 1px solid #e3e6ea;
+}
+
+#tblKb .tabulator-header .tabulator-col {
+    background: #f6f8fb;
+}
+
+#tblKb .tabulator-header .tabulator-col-title {
+    font-weight: 600;
+    color: #334155;
+}
+
+#tblKb .tabulator-row:hover {
+    background: #eef6ff;
+}
+
+#tblKb .tabulator-row.tabulator-selected {
+    background: #dbeafe !important;
+}
+
+/* En-tête de groupe (Hermès / Centreon) */
+#tblKb .tabulator-col-group > .tabulator-col {
+    background: #eef2ff;
+}
+
+#tblKb .tabulator-col-group > .tabulator-col .tabulator-col-title {
+    color: #3730a3;
+    font-weight: 700;
+    letter-spacing: .3px;
+    text-transform: uppercase;
+    font-size: 10px;
+}
+
+/* Colonnes figées : ombre de séparation */
+#tblKb .tabulator-frozen.tabulator-frozen-left {
+    border-right: 1px solid #dfe3e8;
+    box-shadow: 2px 0 4px rgba(15, 23, 42, .04);
+}
+
+/* Pagination */
+#tblKb .tabulator-page {
+    border-radius: 6px;
+}
+
+#tblKb .tabulator-page.active {
+    background: #258cfb;
+    border-color: #258cfb;
+    color: #fff;
+}
+
+/* =========================================================================
+   ProjetDeep5 — panneau d'édition
+   ========================================================================= */
+.kb-offcanvas {
+    width: 600px;
+    max-width: 100vw;
+}
+
+.kb-offcanvas .offcanvas-header {
+    background: linear-gradient(135deg, #258cfb 0%, #7b5cff 100%);
+    color: #fff;
+}
+
+.kb-offcanvas .offcanvas-header .btn-close {
+    filter: invert(1) grayscale(1) brightness(2);
+}
+
+.kb-offcanvas .form-label {
+    min-width: 0;
+    font-size: 11px;
+    font-weight: 600;
+    color: #475569;
+    margin-bottom: 2px;
+}
+
+.kb-offcanvas .form-control {
+    font-size: 12px;
+    padding: 4px 8px;
+    height: 30px;
+}
+
+.kb-section-title {
+    margin-top: 8px;
+    padding-bottom: 3px;
+    border-bottom: 1px solid #e2e8f0;
+    font-size: 11px;
+    font-weight: 700;
+    text-transform: uppercase;
+    letter-spacing: .5px;
+    color: #3730a3;
+}

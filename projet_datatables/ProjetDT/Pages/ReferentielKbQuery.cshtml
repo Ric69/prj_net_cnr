@@ -1,0 +1,481 @@
+@page "/referentiels-kb-query"
+@{
+    ViewData["Title"] = "Référentiel KB – Centreon";
+}
+
+<div class="kb-query">
+    <div class="d-flex justify-content-between align-items-center mb-3">
+        <h3 class="mb-0">Référentiel KB – Centreon</h3>
+        <div class="d-flex gap-2">
+            <button id="btnReset" class="btn btn-outline-secondary btn-sm">Réinitialiser les filtres</button>
+            <a id="btnExportCsv" class="btn btn-success btn-sm" href="#">Export CSV (filtré)</a>
+        </div>
+    </div>
+
+    <div class="kb-filters">
+        <div class="kb-filter kb-filter-id">
+            <label class="form-label" for="selHostId">host_id</label>
+            <select id="selHostId" class="form-select kb-select"><option value="">— Tous —</option></select>
+        </div>
+        <div class="kb-filter kb-filter-id">
+            <label class="form-label" for="selServiceId">service_id</label>
+            <select id="selServiceId" class="form-select kb-select"><option value="">— Tous —</option></select>
+        </div>
+        <div class="kb-filter kb-filter-wide">
+            <label class="form-label" for="selHostName">host_name</label>
+            <select id="selHostName" class="form-select kb-select"><option value="">— Tous —</option></select>
+        </div>
+        <div class="kb-filter kb-filter-wide">
+            <label class="form-label" for="selHostAlias">host_alias</label>
+            <select id="selHostAlias" class="form-select kb-select"><option value="">— Tous —</option></select>
+        </div>
+    </div>
+
+    <div class="d-flex gap-2 align-items-center mb-2">
+        <span id="lblCount" class="text-muted small"></span>
+        <span id="lblStatus" class="small" aria-live="polite"></span>
+    </div>
+
+    <table id="tblKb" class="table table-sm table-striped table-hover nowrap" style="width:100%">
+        <thead>
+            <tr>
+                <th>Édition</th>
+                <th>Hôte ID</th>
+                <th>Service ID</th>
+                <th>Hôte</th>
+                <th>Alias</th>
+                <th>Service</th>
+                <th>Service ITSM</th>
+                <th>CI</th>
+                <th>Matériel</th>
+                <th>Niv. 1 – Groupe</th>
+                <th>Niv. 1 – Action</th>
+                <th>Niv. 2 – Groupe</th>
+                <th>Niv. 2 – Action</th>
+                <th>Niv. 3 – Groupe</th>
+                <th>Niv. 3 – Action</th>
+                <th>Niv. 4 – Groupe</th>
+                <th>Niv. 4 – Action</th>
+                <th>Actif</th>
+                <th>Intervalle de contrôle</th>
+                <th>Intervalle de reprise</th>
+                <th>Tentatives max</th>
+                <th>Délai total avant incident (min)</th>
+                <th>Alerte (warning)</th>
+                <th>Critique (critical)</th>
+                <th>Modifié le</th>
+                <th>Modifié par</th>
+            </tr>
+        </thead>
+        <tbody></tbody>
+    </table>
+</div>
+
+<!-- Panneau d'édition d'une ligne -->
+<div class="offcanvas offcanvas-end" tabindex="-1" id="editPanel" style="width: 560px;">
+    <div class="offcanvas-header">
+        <h5 class="offcanvas-title">Éditer la ligne <span id="editTitle"></span></h5>
+        <button type="button" class="btn-close" data-bs-dismiss="offcanvas" aria-label="Fermer"></button>
+    </div>
+    <div class="offcanvas-body">
+        <form id="editForm" class="row g-2">
+            <input type="hidden" id="f_KBid" />
+            <input type="hidden" id="f_RowVersion" />
+
+            <div class="col-12"><label class="form-label" for="f_ItsmService">itsm_service</label><input class="form-control" id="f_ItsmService" /></div>
+            <div class="col-12"><label class="form-label" for="f_ItsmCi">itsm_ci</label><input class="form-control" id="f_ItsmCi" /></div>
+            <div class="col-12"><label class="form-label" for="f_ItsmMaterial">itsm_material</label><input class="form-control" id="f_ItsmMaterial" /></div>
+            <div class="col-6"><label class="form-label" for="f_ItsmNv1Group">itsm_nv1_group</label><input class="form-control" id="f_ItsmNv1Group" /></div>
+            <div class="col-6"><label class="form-label" for="f_ItsmNv1Action">itsm_nv1_action</label><input class="form-control" id="f_ItsmNv1Action" /></div>
+            <div class="col-6"><label class="form-label" for="f_ItsmNv2Group">itsm_nv2_group</label><input class="form-control" id="f_ItsmNv2Group" /></div>
+            <div class="col-6"><label class="form-label" for="f_ItsmNv2Action">itsm_nv2_action</label><input class="form-control" id="f_ItsmNv2Action" /></div>
+            <div class="col-6"><label class="form-label" for="f_ItsmNv3Group">itsm_nv3_group</label><input class="form-control" id="f_ItsmNv3Group" /></div>
+            <div class="col-6"><label class="form-label" for="f_ItsmNv3Action">itsm_nv3_action</label><input class="form-control" id="f_ItsmNv3Action" /></div>
+            <div class="col-6"><label class="form-label" for="f_ItsmNv4Group">itsm_nv4_group</label><input class="form-control" id="f_ItsmNv4Group" /></div>
+            <div class="col-6"><label class="form-label" for="f_ItsmNv4Action">itsm_nv4_action</label><input class="form-control" id="f_ItsmNv4Action" /></div>
+            <div class="col-4"><label class="form-label" for="f_IsAvailabled">is_availabled</label><input class="form-control" id="f_IsAvailabled" type="number" /></div>
+            <div class="col-4"><label class="form-label" for="f_HostId">host_id</label><input class="form-control" id="f_HostId" type="number" /></div>
+            <div class="col-4"><label class="form-label" for="f_ServiceId">service_id</label><input class="form-control" id="f_ServiceId" type="number" /></div>
+            <div class="col-6"><label class="form-label" for="f_HostName">host_name</label><input class="form-control" id="f_HostName" /></div>
+            <div class="col-6"><label class="form-label" for="f_HostAlias">host_alias</label><input class="form-control" id="f_HostAlias" /></div>
+            <div class="col-4"><label class="form-label" for="f_HostEnabled">host_enabled</label><input class="form-control" id="f_HostEnabled" type="number" /></div>
+            <div class="col-4"><label class="form-label" for="f_ServiceEnabled">service_enabled</label><input class="form-control" id="f_ServiceEnabled" type="number" /></div>
+            <div class="col-4"><label class="form-label" for="f_UserName">username</label><input class="form-control" id="f_UserName" /></div>
+            <div class="col-12"><label class="form-label" for="f_ServiceName">service_name</label><input class="form-control" id="f_ServiceName" /></div>
+            <div class="col-4"><label class="form-label" for="f_CheckInterval">check_interval</label><input class="form-control" id="f_CheckInterval" /></div>
+            <div class="col-4"><label class="form-label" for="f_RetryInterval">retry_interval</label><input class="form-control" id="f_RetryInterval" /></div>
+            <div class="col-4"><label class="form-label" for="f_MaxCheckAttempts">max_check_attempts</label><input class="form-control" id="f_MaxCheckAttempts" /></div>
+            <div class="col-6"><label class="form-label" for="f_Warning">warning</label><input class="form-control" id="f_Warning" /></div>
+            <div class="col-6"><label class="form-label" for="f_Critical">critical</label><input class="form-control" id="f_Critical" /></div>
+
+            <div class="col-12 mt-3 d-flex gap-2 align-items-center">
+                <button type="submit" class="btn btn-primary">Enregistrer</button>
+                <button type="button" class="btn btn-secondary" data-bs-dismiss="offcanvas">Annuler</button>
+                <span id="editMsg" class="small"></span>
+            </div>
+        </form>
+    </div>
+</div>
+
+@section Scripts {
+    <link rel="stylesheet" href="~/lib/datatables/datatables.bootstrap5.min.css" />
+    <script src="~/lib/datatables/datatables.min.js"></script>
+    <script src="~/lib/datatables/datatables.bootstrap5.min.js"></script>
+    <script src="https://cdn.jsdelivr.net/npm/xlsx@0.18.5/dist/xlsx.full.min.js"></script>
+    <script>
+        (() => {
+            const API = '@(Url.Content("~/api/referentiel-kb"))';
+
+            const selHostId    = document.getElementById('selHostId');
+            const selServiceId = document.getElementById('selServiceId');
+            const selHostName  = document.getElementById('selHostName');
+            const selHostAlias = document.getElementById('selHostAlias');
+            const lblCount     = document.getElementById('lblCount');
+            const lblStatus    = document.getElementById('lblStatus');
+            const btnExportCsv = document.getElementById('btnExportCsv');
+
+            const setStatus = (msg, cls = 'text-muted') => {
+                lblStatus.className = 'small ' + cls;
+                lblStatus.textContent = msg;
+            };
+
+            // ---------- filtres courants ----------
+            function currentFilters() {
+                return {
+                    hostId:    selHostId.value    || null,
+                    serviceId: selServiceId.value || null,
+                    hostName:  selHostName.value  || null,
+                    hostAlias: selHostAlias.value || null
+                };
+            }
+
+            function filtersQuery(f) {
+                const qs = new URLSearchParams();
+                Object.entries(f).forEach(([k, v]) => { if (v) qs.set(k, v); });
+                return qs;
+            }
+
+            // ---------- listes déroulantes ----------
+            function fillSelect(el, values, placeholder) {
+                const previous = el.value;
+                el.innerHTML = '';
+                el.appendChild(new Option(placeholder, ''));
+                values.forEach(v => el.appendChild(new Option(v, v)));
+                el.value = values.map(String).includes(previous) ? previous : '';
+            }
+
+            async function refreshOptions() {
+                const f = currentFilters();
+                const qs = new URLSearchParams();
+                if (f.hostId)    qs.set('hostId', f.hostId);
+                if (f.serviceId) qs.set('serviceId', f.serviceId);
+                if (f.hostName)  qs.set('hostName', f.hostName);
+
+                const r = await fetch(`${API}/options?${qs}`);
+                if (!r.ok) throw new Error('options : ' + r.status);
+                const o = await r.json();
+
+                fillSelect(selHostId,    o.hostIds,    '— Tous —');
+                fillSelect(selServiceId, o.serviceIds, '— Tous —');
+                fillSelect(selHostName,  o.hostNames,  '— Tous —');
+                fillSelect(selHostAlias, o.hostAliases,'— Tous —');
+
+                if (f.hostId)    selHostId.value    = f.hostId;
+                if (f.serviceId) selServiceId.value = f.serviceId;
+                if (f.hostName)  selHostName.value  = f.hostName;
+                if (f.hostAlias) selHostAlias.value = f.hostAlias;
+            }
+
+
+            // ---------- tableau DataTables (100 % local) ----------
+            // 1) les 14 377 lignes sont chargées UNE fois via /all
+            // 2) les 4 listes filtrent ce jeu de données EN MÉMOIRE
+            //    (aucune requête réseau ensuite -> aucun blocage)
+            let allRows = [];
+            let dt = null;
+
+            const money = v => v ?? '';
+
+            function rowHtml(r) {
+                return [
+                    // `<button type="button" title="Éditer la ligne" class="btn-edit"><i class="fa-solid fa-pencil"></i></button>`,
+                    `<button class="btn btn-sm btn-outline-primary btn-edit">Éditer</button>`,
+                    r.HostId ?? '', r.ServiceId ?? '', r.HostName ?? '', r.HostAlias ?? '',
+                    r.ServiceName ?? '',
+                    r.ItsmService ?? '', r.ItsmCi ?? '', r.ItsmMaterial ?? '',
+                    r.ItsmNv1Group ?? '', r.ItsmNv1Action ?? '',
+                    r.ItsmNv2Group ?? '', r.ItsmNv2Action ?? '',
+                    r.ItsmNv3Group ?? '', r.ItsmNv3Action ?? '',
+                    r.ItsmNv4Group ?? '', r.ItsmNv4Action ?? '',
+                    r.IsAvailabled == 1 ? 'Oui' : (r.IsAvailabled == 0 ? 'Non' : ''),
+                    r.CheckInterval ?? '', r.RetryInterval ?? '', r.MaxCheckAttempts ?? '',
+                    (Number(r.MaxCheckAttempts) - 1) * Number(r.RetryInterval) || 0,
+                    r.Warning ?? '', r.Critical ?? '',
+                    r.LastUpdated ?? '', r.UserName ?? ''
+                ];
+            }
+
+            function initTable(rows) {
+                dt = $('#tblKb').DataTable({
+                    data: rows,
+                    deferRender: true,        // ne rend que la page visible
+                    pageLength: 25,
+                    lengthMenu: [[25, 50, 100, 250], [25, 50, 100, 250]],
+                    scrollX: true,
+                    scrollCollapse: true,
+                    order: [[0, 'asc']],
+                    language: {
+                        search: 'Recherche :',
+                        lengthMenu: 'Afficher _MENU_ lignes',
+                        info: '_START_ à _END_ sur _TOTAL_ lignes',
+                        infoEmpty: 'Aucune ligne',
+                        infoFiltered: '(filtré sur _MAX_ lignes)',
+                        zeroRecords: 'Aucune donnée pour ces filtres',
+                        paginate: { first: '«', previous: '‹', next: '›', last: '»' }
+                    },
+                    columns: [
+                        { data: null, orderable: false, defaultContent: '', className: 'dt-center',
+                            render: () => `<button class="btn btn-sm btn-outline-primary btn-edit">Éditer</button>`
+                        },
+                        { data: 'HostId', className: 'dt-center' },
+                        { data: 'ServiceId', className: 'dt-center' },
+                        { data: 'HostName' },
+                        { data: 'HostAlias' },
+                        { data: 'ServiceName' },
+                        { data: 'ItsmService' },
+                        { data: 'ItsmCi' },
+                        { data: 'ItsmMaterial' },
+                        { data: 'ItsmNv1Group' },
+                        { data: 'ItsmNv1Action' },
+                        { data: 'ItsmNv2Group' },
+                        { data: 'ItsmNv2Action' },
+                        { data: 'ItsmNv3Group' },
+                        { data: 'ItsmNv3Action' },
+                        { data: 'ItsmNv4Group' },
+                        { data: 'ItsmNv4Action' },
+                        { data: null, className: 'dt-center',
+                          render: (d, t, r) => r.IsAvailabled == 1 ? 'Oui' : (r.IsAvailabled == 0 ? 'Non' : '') },
+                        { data: 'CheckInterval', className: 'dt-center' },
+                        { data: 'RetryInterval', className: 'dt-center' },
+                        { data: 'MaxCheckAttempts', className: 'dt-center' },
+                        { data: null, className: 'dt-center',
+                          render: (d, t, r) => (Number(r.MaxCheckAttempts) - 1) * Number(r.RetryInterval) || 0 },
+                        { data: 'Warning', className: 'dt-center' },
+                        { data: 'Critical', className: 'dt-center' },
+                        { data: 'LastUpdated', className: 'dt-center' },
+                        { data: 'UserName', className: 'dt-center' }
+                    ],
+                    // Clic sur le bouton Éditer (délégation : fonctionne aussi après filtrage)
+                    initComplete: function () {
+                        $('#tblKb tbody').on('click', '.btn-edit', function () {
+                            const data = dt.row($(this).closest('tr')).data();
+                            if (data && data.KBid) openEdit(data.KBid);
+                        });
+                    }
+                });
+            }
+
+            function applyFilters() {
+                if (!dt) return;
+                const f = currentFilters();
+                const rows = allRows.filter(r =>
+                    (!f.hostId    || String(r.HostId) === String(f.hostId)) &&
+                    (!f.serviceId || String(r.ServiceId) === String(f.serviceId)) &&
+                    (!f.hostName  || r.HostName === f.hostName) &&
+                    (!f.hostAlias || r.HostAlias === f.hostAlias));
+
+                dt.clear();
+                dt.rows.add(rows);
+                dt.draw();
+                lblCount.textContent = `${rows.length} enregistrement(s) sur ${allRows.length}`;
+                setStatus('');
+            }
+
+            const uniq = arr => [...new Set(arr.filter(v => v !== null && v !== undefined && v !== ''))]
+                                 .sort((a, b) => (a > b) - (a < b));
+
+            // Valeurs complètes calculées UNE fois au chargement
+            let optHostIds = [], optServiceIds = [], optHostNames = [], optHostAliases = [];
+
+            function initOptions() {
+                optHostIds     = uniq(allRows.map(r => r.HostId));
+                optServiceIds  = uniq(allRows.map(r => r.ServiceId));
+                optHostNames   = uniq(allRows.map(r => r.HostName));
+                optHostAliases = uniq(allRows.map(r => r.HostAlias));
+
+                fillSelect(selHostId,    optHostIds,     '— Tous —');
+                fillSelect(selServiceId, optServiceIds,  '— Tous —');
+                fillSelect(selHostName,  optHostNames,   '— Tous —');
+                fillSelect(selHostAlias, optHostAliases, '— Tous —');
+            }
+
+            // Cascade : seules les listes en aval sont reconstruites, et seulement
+            // si le jeu de valeurs a réellement changé.
+            let lastKey = '';
+            function refreshOptionsLocal() {
+                const f = currentFilters();
+                const key = `${f.hostId}|${f.serviceId}|${f.hostName}|${f.hostAlias}`;
+                if (key === lastKey) return;
+                lastKey = key;
+
+                if (!f.hostId && !f.serviceId && !f.hostName && !f.hostAlias) {
+                    // retour à l'état initial : on remet les listes complètes
+                    fillSelect(selServiceId, optServiceIds,  '— Tous —');
+                    fillSelect(selHostName,  optHostNames,   '— Tous —');
+                    fillSelect(selHostAlias, optHostAliases, '— Tous —');
+                    return;
+                }
+
+                const upstream = allRows.filter(r =>
+                    (!f.hostId    || String(r.HostId) === String(f.hostId)) &&
+                    (!f.serviceId || String(r.ServiceId) === String(f.serviceId)) &&
+                    (!f.hostName  || r.HostName === f.hostName));
+
+                if (f.hostId || f.serviceId) {
+                    fillSelect(selHostName, uniq(upstream.map(r => r.HostName)), '— Tous —');
+                }
+                if (f.hostId || f.serviceId || f.hostName) {
+                    fillSelect(selHostAlias, uniq(upstream.map(r => r.HostAlias)), '— Tous —');
+                }
+                // service_id : uniquement restreint par host_id
+                if (f.hostId) {
+                    const byHost = allRows.filter(r => String(r.HostId) === String(f.hostId));
+                    fillSelect(selServiceId, uniq(byHost.map(r => r.ServiceId)), '— Tous —');
+                }
+
+                if (f.hostId)    selHostId.value    = f.hostId;
+                if (f.serviceId) selServiceId.value = f.serviceId;
+                if (f.hostName)  selHostName.value  = f.hostName;
+                if (f.hostAlias) selHostAlias.value = f.hostAlias;
+            }
+
+
+            // ---------- édition ----------
+            const editPanel = new bootstrap.Offcanvas(document.getElementById('editPanel'));
+            const editMsg = document.getElementById('editMsg');
+
+            const FIELDS = [
+                'ItsmService', 'ItsmCi', 'ItsmMaterial',
+                'ItsmNv1Group', 'ItsmNv1Action', 'ItsmNv2Group', 'ItsmNv2Action',
+                'ItsmNv3Group', 'ItsmNv3Action', 'ItsmNv4Group', 'ItsmNv4Action',
+                'IsAvailabled', 'UserName',
+                'HostId', 'ServiceId', 'HostName', 'HostAlias', 'HostEnabled',
+                'ServiceName', 'ServiceEnabled', 'CheckInterval', 'RetryInterval',
+                'MaxCheckAttempts', 'Warning', 'Critical'
+            ];
+
+            async function openEdit(id) {
+                editMsg.textContent = '';
+                editMsg.className = 'small';
+
+                const r = await fetch(`${API}/row/${id}`);
+                if (!r.ok) { setStatus('Ligne introuvable.', 'text-danger'); return; }
+                const row = await r.json();
+
+                document.getElementById('editTitle').textContent = '#' + row.KBid;
+                document.getElementById('f_KBid').value = row.KBid;
+                document.getElementById('f_RowVersion').value = row.RowVersion || '';
+                FIELDS.forEach(f => {
+                    const el = document.getElementById('f_' + f);
+                    if (el) el.value = row[f] ?? '';
+                });
+                editPanel.show();
+            }
+
+            document.getElementById('editForm').addEventListener('submit', async (e) => {
+                e.preventDefault();
+                const id = Number(document.getElementById('f_KBid').value);
+                const payload = { RowVersion: document.getElementById('f_RowVersion').value };
+
+                FIELDS.forEach(f => {
+                    const el = document.getElementById('f_' + f);
+                    if (!el) return;
+                    payload[f] = (el.type === 'number')
+                        ? (el.value === '' ? null : Number(el.value))
+                        : el.value;
+                });
+
+                try {
+                    const r = await fetch(`${API}/${id}`, {
+                        method: 'PUT',
+                        headers: { 'Content-Type': 'application/json' },
+                        body: JSON.stringify(payload)
+                    });
+                    const res = await r.json();
+
+                    if (!r.ok || res.error) {
+                        editMsg.className = 'small text-danger';
+                        editMsg.textContent = res.error || ('Erreur ' + r.status);
+                        return;
+                    }
+
+                    editMsg.className = 'small text-success';
+                    editMsg.textContent = 'Enregistré';
+                    document.getElementById('f_RowVersion').value = res.rowVersion || '';
+
+                    // Mise à jour de la ligne EN MÉMOIRE (aucun rechargement)
+                    const row = allRows.find(x => x.KBid === id);
+                    if (row) Object.assign(row, payload, { RowVersion: res.rowVersion || payload.RowVersion });
+
+                    applyFilters();
+                    refreshOptionsLocal();
+                    setTimeout(() => editPanel.hide(), 600);
+                } catch (err) {
+                    editMsg.className = 'small text-danger';
+                    editMsg.textContent = 'Échec : ' + err.message;
+                }
+            });
+
+            // ---------- cascade ----------
+            async function onFilterChange() {
+                if (!dt) return;
+                refreshOptionsLocal();
+                applyFilters();
+            }
+
+            selHostId.addEventListener('change', () => {
+                selServiceId.value = selHostName.value = selHostAlias.value = '';
+                onFilterChange();
+            });
+            selServiceId.addEventListener('change', () => {
+                selHostName.value = selHostAlias.value = '';
+                onFilterChange();
+            });
+            selHostName.addEventListener('change', () => {
+                selHostAlias.value = '';
+                onFilterChange();
+            });
+            selHostAlias.addEventListener('change', onFilterChange);
+
+            document.getElementById('btnReset').addEventListener('click', () => {
+                selHostId.value = selServiceId.value = selHostName.value = selHostAlias.value = '';
+                onFilterChange();
+            });
+
+            // ---------- export CSV serveur (toutes les lignes filtrées) ----------
+            btnExportCsv.addEventListener('click', (e) => {
+                e.preventDefault();
+                const qs = filtersQuery(currentFilters());
+                window.location.href = `${API}/export?${qs}`;
+            });
+
+            // ---------- démarrage : un seul appel, tout le tableau ----------
+            (async () => {
+                try {
+                    setStatus('Chargement…');
+                    const r = await fetch(`${API}/all`);
+                    if (!r.ok) throw new Error('all : ' + r.status);
+                    const payload = await r.json();
+
+                    allRows = payload.data || [];
+                    initTable(allRows);
+                    lblCount.textContent = `${allRows.length} enregistrement(s)`;
+                    initOptions();
+                    setStatus('');
+                } catch (err) {
+                    setStatus('Erreur chargement : ' + err.message, 'text-danger');
+                }
+            })();
+        })();
+    </script>
+}

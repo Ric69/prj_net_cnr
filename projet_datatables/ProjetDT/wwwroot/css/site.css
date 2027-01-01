@@ -1,0 +1,259 @@
+html {
+  font-size: 14px;
+}
+
+@media (min-width: 768px) {
+  html {
+    font-size: 16px;
+  }
+}
+
+.btn:focus, .btn:active:focus, .btn-link.nav-link:focus, .form-control:focus, .form-check-input:focus {
+  box-shadow: 0 0 0 0.1rem white, 0 0 0 0.25rem #258cfb;
+}
+
+html {
+  position: relative;
+  min-height: 100%;
+}
+
+body {
+  margin-bottom: 60px;
+}
+
+.form-floating > .form-control-plaintext::placeholder, .form-floating > .form-control::placeholder {
+  color: var(--bs-secondary-color);
+  text-align: end;
+}
+
+.form-floating > .form-control-plaintext:focus::placeholder, .form-floating > .form-control:focus::placeholder {
+  text-align: start;
+}
+
+
+
+.kb-browse{
+    color:#000;
+}
+
+
+.kb-query {
+    color: #000;
+}
+
+.tabulator-tableholder {
+    color: #000;
+
+}
+
+/* =========================================================================
+   ProjetDT — barre de filtres : 4 listes déroulantes sur UNE SEULE LIGNE
+   Largeurs pilotées par ces variables (modifiables ici) :
+     --kb-filter-id-width   : les 2 premières listes (host_id, service_id)
+     --kb-filter-wide-width : les 2 dernières (host_name, host_alias)
+   ========================================================================= */
+.kb-filters {
+    --kb-filter-id-width: 80px;
+    --kb-filter-wide-width: 120px;
+    --kb-filter-gap: 16px;
+
+    display: flex;
+    flex-wrap: nowrap;
+    align-items: flex-end;
+    gap: var(--kb-filter-gap);
+    margin-bottom: 12px;
+    margin-left: 70px;
+}
+
+.kb-filter {
+    display: flex;
+    flex-direction: column;
+    flex: 0 0 auto;
+    min-width: 0;
+}
+
+.kb-filter-id   { width: var(--kb-filter-id-width); }
+.kb-filter-wide { width: var(--kb-filter-wide-width); }
+
+.kb-filter .form-label {
+    font-size: 10px;
+    line-height: 1.1;
+    margin-bottom: 2px;
+    white-space: nowrap;
+    overflow: hidden;
+    text-overflow: ellipsis;
+}
+
+.kb-select {
+    width: 100%;
+    font-size: 10px;
+    padding: 2px 4px;
+    height: 26px;
+    border-radius: 4px;
+    border: 1px solid #ced4da;
+    background-color: #fff;
+    color: #000;
+}
+
+.kb-select:focus {
+    outline: none;
+    border-color: #258cfb;
+    box-shadow: 0 0 0 2px rgba(37, 140, 251, .25);
+}
+
+/* =========================================================================
+   ProjetDT — bouton « Éditer » (colonne action)
+   ========================================================================= */
+.btn-edit {
+    position: relative;
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    width: 30px;
+    height: 30px;
+    padding: 0;
+    border: none;
+    border-radius: 50%;
+    cursor: pointer;
+    color: #fff;
+    font-size: 8px;
+    background: linear-gradient(135deg, #258cfb 0%, #7b5cff 100%);
+    box-shadow: 0 2px 6px rgba(37, 140, 251, .35);
+    transition: transform .18s ease, box-shadow .18s ease, background .25s ease;
+}
+
+/*.btn-edit i {*/
+/*    font-size: 12px;*/
+    /*pointer-events: none;
+    transition: transform .25s ease;
+}*/
+
+.btn-edit:hover {
+    transform: translateY(-2px) scale(1.12);
+    background: linear-gradient(135deg, #00d26a 0%, #16a34a 100%);
+    box-shadow: 0 4px 12px rgba(0, 210, 106, .45);
+}
+
+/*.btn-edit:hover i { transform: rotate(-18deg); }*/
+.btn-edit:active  { transform: scale(.94); }
+
+.btn-edit::after {
+    content: "";
+    position: absolute;
+    inset: -4px;
+    border-radius: 50%;
+    border: 2px solid rgba(37, 140, 251, .45);
+    opacity: 0;
+    transform: scale(.8);
+    transition: opacity .25s ease, transform .25s ease;
+    
+}
+
+.btn-edit:hover::after {
+    opacity: 1;
+    transform: scale(1.05);
+    animation: kb-edit-pulse 1.1s ease-in-out infinite;
+}
+
+@keyframes kb-edit-pulse {
+    0%, 100% { box-shadow: 0 0 0 0 rgba(0, 210, 106, .35); }
+    50%      { box-shadow: 0 0 0 6px rgba(0, 210, 106, 0); }
+}
+
+/* =========================================================================
+   ProjetDT — tableau DataTables
+   ========================================================================= */
+#tblKb {
+    width: 100%;
+    font-size: 11px;
+}
+
+#tblKb thead th {
+    background: #f6f8fb;
+    font-size: 11px;
+    font-weight: 600;
+    color: #334155;
+    white-space: nowrap;
+    vertical-align: middle;
+}
+
+#tblKb tbody td {
+    font-size: 11px;
+    vertical-align: middle;
+}
+
+#tblKb tbody tr:hover {
+    background: #eef6ff;
+}
+
+#tblKb td.dt-center,
+#tblKb th.dt-center {
+    text-align: center;
+}
+
+/* La 1re colonne (bouton Éditer) reste visible pendant le défilement */
+#tblKb thead th:first-child,
+#tblKb tbody td:first-child {
+    position: sticky;
+    left: 0;
+    z-index: 2;
+    background: #fff;
+    box-shadow: 2px 0 4px rgba(15, 23, 42, .05);
+}
+
+#tblKb thead th:first-child {
+    background: #f6f8fb;
+    z-index: 3;
+}
+
+/* Les 4 colonnes de filtres restent visibles aussi */
+#tblKb thead th:nth-child(2),
+#tblKb tbody td:nth-child(2) { position: sticky; left: 70px;  z-index: 2; background: #fff; }
+#tblKb thead th:nth-child(3),
+#tblKb tbody td:nth-child(3) { position: sticky; left: 150px; z-index: 2; background: #fff; }
+#tblKb thead th:nth-child(4),
+#tblKb tbody td:nth-child(4) { position: sticky; left: 220px; z-index: 2; background: #fff; }
+#tblKb thead th:nth-child(5),
+#tblKb tbody td:nth-child(5) { position: sticky; left: 380px; z-index: 2; background: #fff; }
+
+#tblKb thead th:nth-child(2),
+#tblKb thead th:nth-child(3),
+#tblKb thead th:nth-child(4),
+#tblKb thead th:nth-child(5) { background: #f6f8fb; z-index: 3; }
+
+/* Contrôles DataTables */
+.dataTables_wrapper .dataTables_filter input {
+    font-size: 11px;
+    padding: 2px 6px;
+    height: 26px;
+}
+
+.dataTables_wrapper .dataTables_length select {
+    font-size: 11px;
+    padding: 1px 4px;
+    height: 26px;
+}
+
+.dataTables_wrapper .dataTables_info,
+.dataTables_wrapper .dataTables_paginate {
+    font-size: 11px;
+}
+
+
+.container {
+    margin: 0;
+    width: 100%;
+    max-width: 2000px;
+}
+
+.kb-query {
+    all: initial;
+    margin: inherit;
+    margin: 0px;
+    width: auto;
+    max-width: 2000px;
+    color: #000;
+    font-size: 10px;
+    padding: 5px 40px 5px 40px;
+    overflow: scroll;
+}

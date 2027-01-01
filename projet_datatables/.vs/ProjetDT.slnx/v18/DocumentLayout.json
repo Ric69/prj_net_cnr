@@ -1,0 +1,74 @@
+{
+  "Version": 1,
+  "WorkspaceRootPath": "D:\\Workspaces-All\\Workspace_CNR\\projet_datatables\\",
+  "Documents": [
+    {
+      "AbsoluteMoniker": "D:0:0:{75B0BA52-1D47-9B3B-1FEC-5DD2C4BAD12D}|ProjetDT\\ProjetDT.csproj|d:\\workspaces-all\\workspace_cnr\\projet_datatables\\projetdt\\wwwroot\\css\\site.css||{A5401142-F49D-43DB-90B1-F57BA349E55C}",
+      "RelativeMoniker": "D:0:0:{75B0BA52-1D47-9B3B-1FEC-5DD2C4BAD12D}|ProjetDT\\ProjetDT.csproj|solutionrelative:projetdt\\wwwroot\\css\\site.css||{A5401142-F49D-43DB-90B1-F57BA349E55C}"
+    },
+    {
+      "AbsoluteMoniker": "D:0:0:{75B0BA52-1D47-9B3B-1FEC-5DD2C4BAD12D}|ProjetDT\\ProjetDT.csproj|d:\\workspaces-all\\workspace_cnr\\projet_datatables\\projetdt\\pages\\referentielkbquery.cshtml||{40D31677-CBC0-4297-A9EF-89D907823A98}",
+      "RelativeMoniker": "D:0:0:{75B0BA52-1D47-9B3B-1FEC-5DD2C4BAD12D}|ProjetDT\\ProjetDT.csproj|solutionrelative:projetdt\\pages\\referentielkbquery.cshtml||{40D31677-CBC0-4297-A9EF-89D907823A98}"
+    },
+    {
+      "AbsoluteMoniker": "D:0:0:{75B0BA52-1D47-9B3B-1FEC-5DD2C4BAD12D}|ProjetDT\\ProjetDT.csproj|d:\\workspaces-all\\workspace_cnr\\projet_datatables\\projetdt\\pages\\referentielkb.cshtml||{40D31677-CBC0-4297-A9EF-89D907823A98}",
+      "RelativeMoniker": "D:0:0:{75B0BA52-1D47-9B3B-1FEC-5DD2C4BAD12D}|ProjetDT\\ProjetDT.csproj|solutionrelative:projetdt\\pages\\referentielkb.cshtml||{40D31677-CBC0-4297-A9EF-89D907823A98}"
+    }
+  ],
+  "DocumentGroupContainers": [
+    {
+      "Orientation": 0,
+      "VerticalTabListWidth": 256,
+      "DocumentGroups": [
+        {
+          "DockedWidth": 200,
+          "SelectedChildIndex": 0,
+          "Children": [
+            {
+              "$type": "Document",
+              "DocumentIndex": 0,
+              "Title": "site.css",
+              "DocumentMoniker": "D:\\Workspaces-All\\Workspace_CNR\\projet_datatables\\ProjetDT\\wwwroot\\css\\site.css",
+              "RelativeDocumentMoniker": "ProjetDT\\wwwroot\\css\\site.css",
+              "ToolTip": "D:\\Workspaces-All\\Workspace_CNR\\projet_datatables\\ProjetDT\\wwwroot\\css\\site.css",
+              "RelativeToolTip": "ProjetDT\\wwwroot\\css\\site.css",
+              "ViewState": "AgIAAOIAAAAAAAAAAAAQwPcAAAAAAAAAAAAAAA==",
+              "Icon": "ae27a6b0-e345-4288-96df-5eaf394ee369.003000|",
+              "WhenOpened": "2027-01-01T20:10:47.23Z",
+              "EditorCaption": "",
+              "OwnerCaption": "%2"
+            },
+            {
+              "$type": "Document",
+              "DocumentIndex": 2,
+              "Title": "ReferentielKb.cshtml",
+              "DocumentMoniker": "D:\\Workspaces-All\\Workspace_CNR\\projet_datatables\\ProjetDT\\Pages\\ReferentielKb.cshtml",
+              "RelativeDocumentMoniker": "ProjetDT\\Pages\\ReferentielKb.cshtml",
+              "ToolTip": "D:\\Workspaces-All\\Workspace_CNR\\projet_datatables\\ProjetDT\\Pages\\ReferentielKb.cshtml",
+              "RelativeToolTip": "ProjetDT\\Pages\\ReferentielKb.cshtml",
+              "ViewState": "AgIAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAA==",
+              "Icon": "ae27a6b0-e345-4288-96df-5eaf394ee369.000759|",
+              "WhenOpened": "2027-01-01T19:59:13.327Z",
+              "EditorCaption": "",
+              "OwnerCaption": "%2"
+            },
+            {
+              "$type": "Document",
+              "DocumentIndex": 1,
+              "Title": "ReferentielKbQuery.cshtml",
+              "DocumentMoniker": "D:\\Workspaces-All\\Workspace_CNR\\projet_datatables\\ProjetDT\\Pages\\ReferentielKbQuery.cshtml",
+              "RelativeDocumentMoniker": "ProjetDT\\Pages\\ReferentielKbQuery.cshtml",
+              "ToolTip": "D:\\Workspaces-All\\Workspace_CNR\\projet_datatables\\ProjetDT\\Pages\\ReferentielKbQuery.cshtml",
+              "RelativeToolTip": "ProjetDT\\Pages\\ReferentielKbQuery.cshtml",
+              "ViewState": "AgIAAAAAAAAAAAAAAAAAAPQAAAAwAAAAAAAAAA==",
+              "Icon": "ae27a6b0-e345-4288-96df-5eaf394ee369.000759|",
+              "WhenOpened": "2027-01-01T19:59:11.884Z",
+              "EditorCaption": "",
+              "OwnerCaption": "%2"
+            }
+          ]
+        }
+      ]
+    }
+  ]
+}

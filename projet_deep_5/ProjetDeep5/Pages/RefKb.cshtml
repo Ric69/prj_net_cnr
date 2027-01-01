@@ -1,0 +1,444 @@
+@page "/refkb"
+@model ProjetDeep5.Pages.RefKbModel
+@{
+    ViewData["Title"] = "Référentiel KB – édition";
+}
+
+@*
+    =====================================================================
+    Page unique : consultation + édition du référentiel KB Centreon.
+    - Le tableau se charge ENTIÈREMENT au démarrage (aucun filtre actif),
+      exactement comme la page de consultation /referentielskb.
+    - Les 4 listes déroulantes (host_id -> service_id -> host_name -> host_alias)
+      filtrent ensuite le tableau DÉJÀ CHARGÉ, en mémoire : aucune requête
+      réseau, aucun rechargement, donc aucun blocage possible.
+    =====================================================================
+*@
+
+<div class="kb-query">
+
+    <div class="kb-head">
+        <h3 class="kb-title">Référentiel KB – Centreon</h3>
+        <div class="kb-toolbar">
+            <button id="btnReset" class="btn btn-outline-secondary btn-sm" type="button">
+                <i class="fa-solid fa-eraser"></i> Réinitialiser les filtres
+            </button>
+            <button id="btnRefresh" class="btn btn-outline-primary btn-sm" type="button">
+                <i class="fa-solid fa-rotate"></i> Rafraîchir
+            </button>
+            <button id="btnExportXlsx" class="btn btn-outline-success btn-sm" type="button">
+                <i class="fa-solid fa-file-excel"></i> Export Excel
+            </button>
+            <a id="btnExportCsv" class="btn btn-success btn-sm" href="#">
+                <i class="fa-solid fa-file-csv"></i> Export CSV (filtré)
+            </a>
+        </div>
+    </div>
+
+    <div class="kb-filters">
+        <div class="kb-filter kb-filter-id">
+            <label class="form-label" for="selHostId">host_id</label>
+            <select id="selHostId" class="form-select kb-select"><option value="">— Tous —</option></select>
+        </div>
+        <div class="kb-filter kb-filter-id">
+            <label class="form-label" for="selServiceId">service_id</label>
+            <select id="selServiceId" class="form-select kb-select"><option value="">— Tous —</option></select>
+        </div>
+        <div class="kb-filter kb-filter-wide">
+            <label class="form-label" for="selHostName">host_name</label>
+            <select id="selHostName" class="form-select kb-select"><option value="">— Tous —</option></select>
+        </div>
+        <div class="kb-filter kb-filter-wide">
+            <label class="form-label" for="selHostAlias">host_alias</label>
+            <select id="selHostAlias" class="form-select kb-select"><option value="">— Tous —</option></select>
+        </div>
+
+        <div class="kb-filter-status">
+            <span id="lblCount" class="text-muted small"></span>
+            <span id="lblStatus" class="small" aria-live="polite"></span>
+        </div>
+    </div>
+
+    <div id="tblKb"></div>
+</div>
+
+<!-- ===================== Panneau d'édition d'une ligne ===================== -->
+<div class="offcanvas offcanvas-end kb-offcanvas" tabindex="-1" id="editPanel">
+    <div class="offcanvas-header">
+        <h5 class="offcanvas-title">Éditer la ligne <span id="editTitle"></span></h5>
+        <button type="button" class="btn-close" data-bs-dismiss="offcanvas" aria-label="Fermer"></button>
+    </div>
+
+    <div class="offcanvas-body">
+        <form id="editForm" class="row g-2">
+            <input type="hidden" id="f_KBid" />
+            <input type="hidden" id="f_RowVersion" />
+
+            <div class="col-12 kb-section-title">Hermès</div>
+            <div class="col-12"><label class="form-label" for="f_ItsmService">Service ITSM</label><input class="form-control" id="f_ItsmService" /></div>
+            <div class="col-12"><label class="form-label" for="f_ItsmCi">CI</label><input class="form-control" id="f_ItsmCi" /></div>
+            <div class="col-12"><label class="form-label" for="f_ItsmMaterial">Matériel</label><input class="form-control" id="f_ItsmMaterial" /></div>
+            <div class="col-6"><label class="form-label" for="f_ItsmNv1Group">Niv. 1 – Groupe</label><input class="form-control" id="f_ItsmNv1Group" /></div>
+            <div class="col-6"><label class="form-label" for="f_ItsmNv1Action">Niv. 1 – Action</label><input class="form-control" id="f_ItsmNv1Action" /></div>
+            <div class="col-6"><label class="form-label" for="f_ItsmNv2Group">Niv. 2 – Groupe</label><input class="form-control" id="f_ItsmNv2Group" /></div>
+            <div class="col-6"><label class="form-label" for="f_ItsmNv2Action">Niv. 2 – Action</label><input class="form-control" id="f_ItsmNv2Action" /></div>
+            <div class="col-6"><label class="form-label" for="f_ItsmNv3Group">Niv. 3 – Groupe</label><input class="form-control" id="f_ItsmNv3Group" /></div>
+            <div class="col-6"><label class="form-label" for="f_ItsmNv3Action">Niv. 3 – Action</label><input class="form-control" id="f_ItsmNv3Action" /></div>
+            <div class="col-6"><label class="form-label" for="f_ItsmNv4Group">Niv. 4 – Groupe</label><input class="form-control" id="f_ItsmNv4Group" /></div>
+            <div class="col-6"><label class="form-label" for="f_ItsmNv4Action">Niv. 4 – Action</label><input class="form-control" id="f_ItsmNv4Action" /></div>
+
+            <div class="col-12 kb-section-title">Centreon</div>
+            <div class="col-4"><label class="form-label" for="f_HostId">host_id</label><input class="form-control" id="f_HostId" type="number" /></div>
+            <div class="col-4"><label class="form-label" for="f_ServiceId">service_id</label><input class="form-control" id="f_ServiceId" type="number" /></div>
+            <div class="col-4"><label class="form-label" for="f_IsAvailabled">Actif (0/1)</label><input class="form-control" id="f_IsAvailabled" type="number" /></div>
+            <div class="col-6"><label class="form-label" for="f_HostName">host_name</label><input class="form-control" id="f_HostName" /></div>
+            <div class="col-6"><label class="form-label" for="f_HostAlias">host_alias</label><input class="form-control" id="f_HostAlias" /></div>
+            <div class="col-12"><label class="form-label" for="f_ServiceName">service_name</label><input class="form-control" id="f_ServiceName" /></div>
+            <div class="col-4"><label class="form-label" for="f_HostEnabled">host_enabled</label><input class="form-control" id="f_HostEnabled" type="number" /></div>
+            <div class="col-4"><label class="form-label" for="f_ServiceEnabled">service_enabled</label><input class="form-control" id="f_ServiceEnabled" type="number" /></div>
+            <div class="col-4"><label class="form-label" for="f_CheckInterval">check_interval</label><input class="form-control" id="f_CheckInterval" /></div>
+            <div class="col-4"><label class="form-label" for="f_RetryInterval">retry_interval</label><input class="form-control" id="f_RetryInterval" /></div>
+            <div class="col-4"><label class="form-label" for="f_MaxCheckAttempts">max_check_attempts</label><input class="form-control" id="f_MaxCheckAttempts" /></div>
+            <div class="col-4"><label class="form-label" for="f_Warning">warning</label><input class="form-control" id="f_Warning" /></div>
+            <div class="col-6"><label class="form-label" for="f_Critical">critical</label><input class="form-control" id="f_Critical" /></div>
+            <div class="col-6"><label class="form-label" for="f_UserName">modifié par</label><input class="form-control" id="f_UserName" /></div>
+
+            <div class="col-12 mt-3 d-flex gap-2 align-items-center">
+                <button type="submit" class="btn btn-primary btn-sm">Enregistrer</button>
+                <button type="button" class="btn btn-secondary btn-sm" data-bs-dismiss="offcanvas">Annuler</button>
+                <span id="editMsg" class="small"></span>
+            </div>
+        </form>
+    </div>
+</div>
+
+@section Scripts {
+    <script src="~/js/xlsx/xlsx.full.min.js"></script>
+    <script>
+        (() => {
+            const API = '@(Url.Content("~/api/referentiel-kb"))';
+
+            const selHostId    = document.getElementById('selHostId');
+            const selServiceId = document.getElementById('selServiceId');
+            const selHostName  = document.getElementById('selHostName');
+            const selHostAlias = document.getElementById('selHostAlias');
+
+            const lblCount  = document.getElementById('lblCount');
+            const lblStatus = document.getElementById('lblStatus');
+
+            const setStatus = (msg, cls = 'text-muted') => {
+                lblStatus.className = 'small ' + cls;
+                lblStatus.textContent = msg;
+            };
+
+            /* -------------------------------------------------------------
+               ÉTAT
+               allRows : toutes les lignes chargées une seule fois.
+               filtered : sous-ensemble courant (après les 4 listes).
+               ------------------------------------------------------------- */
+            let allRows = [];
+            let filtered = [];
+            let loaded = false;
+
+            /* -------------------------------------------------------------
+               COLONNES — titres en français
+               ------------------------------------------------------------- */
+            const COL  = (title, field, opts = {}) => ({ title, field, hozAlign: "center", minWidth: 90, ...opts });
+            const COLL = (title, field, opts = {}) => COL(title, field, { minWidth: 140, ...opts });
+
+            /* -------------------------------------------------------------
+               TABLEAU (mode local : aucun appel réseau après le chargement)
+               ------------------------------------------------------------- */
+            const table = new Tabulator("#tblKb", {
+                layout: "fitDataStretch",
+                height: "68vh",
+                placeholder: "Aucune donnée pour ces filtres",
+                pagination: true,
+                paginationMode: "local",
+                sortMode: "local",
+                paginationSize: 50,
+                paginationSizeSelector: [25, 50, 100, 250],
+                movableColumns: true,               // glisser-déposer pour réordonner
+                persistence: {                      // mémorise ordre + largeurs
+                    columns: ["width", "title", "frozen"],
+                    sort: true,
+                    persistenceID: "kb-deep5"
+                },
+                columns: [
+                    {
+                        title: "Édition", field: "action", width: 80, hozAlign: "center",
+                        headerSort: false, frozen: true,
+                        formatter: () =>
+                            `<button type="button" title="Éditer la ligne" aria-label="Éditer la ligne" class="btn-edit"><i class="fa-solid fa-pencil"></i></button>`,
+                        cellClick: (e, cell) => {
+                            if (e.target.closest('.btn-edit')) openEdit(cell.getData().KBid);
+                        }
+                    },
+
+                    // ---- colonnes de filtrage : figées à gauche ----
+                    COL("Hôte ID",    "HostId",    { frozen: true, width: 90 }),
+                    COL("Service ID", "ServiceId", { frozen: true, width: 100 }),
+                    COL("Hôte",       "HostName",  { frozen: true, width: 200 }),
+                    COL("Alias",      "HostAlias", { frozen: true, width: 200 }),
+
+                    COL("Service", "ServiceName", { width: 160 }),
+
+                    {
+                        title: "Hermès", columns: [
+                            COLL("Service ITSM", "ItsmService"),
+                            COLL("CI", "ItsmCi"),
+                            COLL("Matériel", "ItsmMaterial"),
+                            COLL("Niv. 1 – Groupe", "ItsmNv1Group"),
+                            COLL("Niv. 1 – Action", "ItsmNv1Action"),
+                            COLL("Niv. 2 – Groupe", "ItsmNv2Group"),
+                            COLL("Niv. 2 – Action", "ItsmNv2Action"),
+                            COLL("Niv. 3 – Groupe", "ItsmNv3Group"),
+                            COLL("Niv. 3 – Action", "ItsmNv3Action"),
+                            COLL("Niv. 4 – Groupe", "ItsmNv4Group"),
+                            COLL("Niv. 4 – Action", "ItsmNv4Action")
+                        ]
+                    },
+
+                    {
+                        title: "Centreon", columns: [
+                            COL("Actif", "IsAvailabled", {
+                                width: 80,
+                                formatter: cell => cell.getValue() == 1 ? "Oui" : (cell.getValue() == 0 ? "Non" : "")
+                            }),
+                            COL("Intervalle de contrôle", "CheckInterval", { minWidth: 120 }),
+                            COL("Intervalle de reprise",  "RetryInterval", { minWidth: 120 }),
+                            COL("Tentatives max",         "MaxCheckAttempts", { minWidth: 120 }),
+                            COL("Délai total avant incident (min)", "calculInterval", {
+                                width: 150,
+                                mutator: (value, data) => (Number(data.MaxCheckAttempts) - 1) * Number(data.RetryInterval)
+                            }),
+                            COL("Alerte (warning)",    "Warning",  { width: 140 }),
+                            COL("Critique (critical)", "Critical", { width: 140 })
+                        ]
+                    },
+
+                    COL("Modifié le",  "LastUpdated", { width: 160 }),
+                    COL("Modifié par", "UserName",    { width: 160 })
+                ]
+            });
+
+            /* -------------------------------------------------------------
+               LISTES DÉROULANTES — cascade calculée en mémoire
+               ------------------------------------------------------------- */
+            function currentFilters() {
+                return {
+                    hostId:    selHostId.value    || null,
+                    serviceId: selServiceId.value || null,
+                    hostName:  selHostName.value  || null,
+                    hostAlias: selHostAlias.value || null
+                };
+            }
+
+            function fillSelect(el, values, placeholder) {
+                const previous = el.value;
+                el.innerHTML = '';
+                el.appendChild(new Option(placeholder, ''));
+                values.forEach(v => el.appendChild(new Option(v, v)));
+                el.value = values.map(String).includes(previous) ? previous : '';
+            }
+
+            const uniq = arr => [...new Set(arr.filter(v => v !== null && v !== undefined && v !== ''))]
+                                 .sort((a, b) => (a > b) - (a < b));
+
+            function refreshOptionsLocal() {
+                const f = currentFilters();
+
+                // sous-ensemble amont : sert à restreindre les listes suivantes
+                const upstream = allRows.filter(r =>
+                    (!f.hostId    || r.HostId == f.hostId) &&
+                    (!f.serviceId || r.ServiceId == f.serviceId) &&
+                    (!f.hostName  || r.HostName === f.hostName));
+
+                fillSelect(selHostId,    uniq(allRows.map(r => r.HostId)),     '— Tous —');
+                fillSelect(selServiceId, uniq(upstream.map(r => r.ServiceId)), '— Tous —');
+                fillSelect(selHostName,  uniq(upstream.map(r => r.HostName)),  '— Tous —');
+                fillSelect(selHostAlias, uniq(upstream.map(r => r.HostAlias)), '— Tous —');
+
+                if (f.hostId)    selHostId.value    = f.hostId;
+                if (f.serviceId) selServiceId.value = f.serviceId;
+                if (f.hostName)  selHostName.value  = f.hostName;
+                if (f.hostAlias) selHostAlias.value = f.hostAlias;
+            }
+
+            /* -------------------------------------------------------------
+               FILTRAGE LOCAL : remplace le jeu de données du tableau
+               ------------------------------------------------------------- */
+            function applyFilters() {
+                const f = currentFilters();
+
+                filtered = allRows.filter(r =>
+                    (!f.hostId    || r.HostId == f.hostId) &&
+                    (!f.serviceId || r.ServiceId == f.serviceId) &&
+                    (!f.hostName  || r.HostName === f.hostName) &&
+                    (!f.hostAlias || r.HostAlias === f.hostAlias));
+
+                table.replaceData(filtered);
+                table.setPage(1);
+                lblCount.textContent = `${filtered.length} enregistrement(s) sur ${allRows.length}`;
+                setStatus('');
+            }
+
+            function onFilterChange() {
+                if (!loaded) return;              // tant que le chargement n'est pas fini
+                refreshOptionsLocal();
+                applyFilters();
+            }
+
+            selHostId.addEventListener('change', () => {
+                selServiceId.value = selHostName.value = selHostAlias.value = '';
+                onFilterChange();
+            });
+            selServiceId.addEventListener('change', () => {
+                selHostName.value = selHostAlias.value = '';
+                onFilterChange();
+            });
+            selHostName.addEventListener('change', () => {
+                selHostAlias.value = '';
+                onFilterChange();
+            });
+            selHostAlias.addEventListener('change', onFilterChange);
+
+            document.getElementById('btnReset').addEventListener('click', () => {
+                selHostId.value = selServiceId.value = selHostName.value = selHostAlias.value = '';
+                onFilterChange();
+            });
+
+            /* -------------------------------------------------------------
+               CHARGEMENT — une seule requête, tout le tableau
+               ------------------------------------------------------------- */
+            async function loadAll(showMessage = false) {
+                if (showMessage) setStatus('Chargement…');
+                const r = await fetch(`${API}/all`);
+                if (!r.ok) throw new Error('all : ' + r.status);
+                const payload = await r.json();
+
+                allRows = payload.data || [];
+                loaded = true;
+
+                filtered = allRows;
+                table.replaceData(allRows);
+                table.setPage(1);
+                lblCount.textContent = `${allRows.length} enregistrement(s)`;
+
+                refreshOptionsLocal();
+                setStatus('');
+            }
+
+            document.getElementById('btnRefresh').addEventListener('click', async () => {
+                try { await loadAll(true); }
+                catch (err) { setStatus('Erreur chargement : ' + err.message, 'text-danger'); }
+            });
+
+            /* -------------------------------------------------------------
+               EXPORTS (sur le jeu filtré courant)
+               ------------------------------------------------------------- */
+            document.getElementById('btnExportCsv').addEventListener('click', e => {
+                e.preventDefault();
+                const f = currentFilters();
+                const qs = new URLSearchParams();
+                Object.entries(f).forEach(([k, v]) => { if (v) qs.set(k, v); });
+                window.location.href = `${API}/export?${qs}`;
+            });
+
+            document.getElementById('btnExportXlsx').addEventListener('click', () => {
+                table.download("xlsx", "centreon_referentiel_kb.xlsx", {
+                    sheetName: "CENTREON_REFERENTIEL_KB"
+                });
+            });
+
+            /* -------------------------------------------------------------
+               ÉDITION (offcanvas + PUT avec contrôle de concurrence)
+               ------------------------------------------------------------- */
+            const editPanel = new bootstrap.Offcanvas(document.getElementById('editPanel'));
+            const editMsg = document.getElementById('editMsg');
+
+            const FIELDS = [
+                'ItsmService', 'ItsmCi', 'ItsmMaterial',
+                'ItsmNv1Group', 'ItsmNv1Action', 'ItsmNv2Group', 'ItsmNv2Action',
+                'ItsmNv3Group', 'ItsmNv3Action', 'ItsmNv4Group', 'ItsmNv4Action',
+                'IsAvailabled', 'UserName',
+                'HostId', 'ServiceId', 'HostName', 'HostAlias', 'HostEnabled',
+                'ServiceName', 'ServiceEnabled', 'CheckInterval', 'RetryInterval',
+                'MaxCheckAttempts', 'Warning', 'Critical'
+            ];
+
+            async function openEdit(id) {
+                editMsg.textContent = '';
+                editMsg.className = 'small';
+
+                const r = await fetch(`${API}/row/${id}`);
+                if (!r.ok) { setStatus('Ligne introuvable.', 'text-danger'); return; }
+                const row = await r.json();
+
+                document.getElementById('editTitle').textContent = '#' + row.KBid;
+                document.getElementById('f_KBid').value = row.KBid;
+                document.getElementById('f_RowVersion').value = row.RowVersion || '';
+                FIELDS.forEach(f => {
+                    const el = document.getElementById('f_' + f);
+                    if (el) el.value = row[f] ?? '';
+                });
+                editPanel.show();
+            }
+
+            document.getElementById('editForm').addEventListener('submit', async e => {
+                e.preventDefault();
+                const id = Number(document.getElementById('f_KBid').value);
+                const payload = { RowVersion: document.getElementById('f_RowVersion').value };
+
+                FIELDS.forEach(f => {
+                    const el = document.getElementById('f_' + f);
+                    if (!el) return;
+                    payload[f] = (el.type === 'number')
+                        ? (el.value === '' ? null : Number(el.value))
+                        : el.value;
+                });
+
+                try {
+                    const r = await fetch(`${API}/${id}`, {
+                        method: 'PUT',
+                        headers: { 'Content-Type': 'application/json' },
+                        body: JSON.stringify(payload)
+                    });
+                    const res = await r.json();
+
+                    if (!r.ok || res.error) {
+                        editMsg.className = 'small text-danger';
+                        editMsg.textContent = res.error || ('Erreur ' + r.status);
+                        return;
+                    }
+
+                    editMsg.className = 'small text-success';
+                    editMsg.textContent = 'Enregistré';
+                    document.getElementById('f_RowVersion').value = res.rowVersion || '';
+
+                    // Mise à jour de la ligne EN MÉMOIRE (pas de rechargement)
+                    const row = allRows.find(x => x.KBid === id);
+                    if (row) Object.assign(row, payload, { RowVersion: res.rowVersion || payload.RowVersion });
+
+                    applyFilters();
+                    refreshOptionsLocal();
+                    setTimeout(() => editPanel.hide(), 600);
+                } catch (err) {
+                    editMsg.className = 'small text-danger';
+                    editMsg.textContent = 'Échec : ' + err.message;
+                }
+            });
+
+            /* -------------------------------------------------------------
+               DÉMARRAGE
+               ------------------------------------------------------------- */
+            (async () => {
+                try {
+                    await loadAll(true);
+                } catch (err) {
+                    setStatus('Erreur chargement : ' + err.message, 'text-danger');
+                }
+            })();
+        })();
+    </script>
+}

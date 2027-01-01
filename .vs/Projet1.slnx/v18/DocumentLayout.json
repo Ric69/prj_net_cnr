@@ -1,0 +1,74 @@
+{
+  "Version": 1,
+  "WorkspaceRootPath": "D:\\Workspaces-All\\Workspace_CNR\\prj_github\\prj_net_cnr\\",
+  "Documents": [
+    {
+      "AbsoluteMoniker": "D:0:0:{96BD8DAD-DC53-65D6-0CD4-18EBACD0EBC4}|Projet1\\Projet1.csproj|d:\\workspaces-all\\workspace_cnr\\prj_github\\prj_net_cnr\\projet1\\pages\\referentielkbquery.cshtml||{40D31677-CBC0-4297-A9EF-89D907823A98}",
+      "RelativeMoniker": "D:0:0:{96BD8DAD-DC53-65D6-0CD4-18EBACD0EBC4}|Projet1\\Projet1.csproj|solutionrelative:projet1\\pages\\referentielkbquery.cshtml||{40D31677-CBC0-4297-A9EF-89D907823A98}"
+    },
+    {
+      "AbsoluteMoniker": "D:0:0:{96BD8DAD-DC53-65D6-0CD4-18EBACD0EBC4}|Projet1\\Projet1.csproj|d:\\workspaces-all\\workspace_cnr\\prj_github\\prj_net_cnr\\projet1\\appsettings.json||{90A6B3A7-C1A3-4009-A288-E2FF89E96FA0}",
+      "RelativeMoniker": "D:0:0:{96BD8DAD-DC53-65D6-0CD4-18EBACD0EBC4}|Projet1\\Projet1.csproj|solutionrelative:projet1\\appsettings.json||{90A6B3A7-C1A3-4009-A288-E2FF89E96FA0}"
+    },
+    {
+      "AbsoluteMoniker": "D:0:0:{96BD8DAD-DC53-65D6-0CD4-18EBACD0EBC4}|Projet1\\Projet1.csproj|d:\\workspaces-all\\workspace_cnr\\prj_github\\prj_net_cnr\\projet1\\wwwroot\\css\\site.css||{A5401142-F49D-43DB-90B1-F57BA349E55C}",
+      "RelativeMoniker": "D:0:0:{96BD8DAD-DC53-65D6-0CD4-18EBACD0EBC4}|Projet1\\Projet1.csproj|solutionrelative:projet1\\wwwroot\\css\\site.css||{A5401142-F49D-43DB-90B1-F57BA349E55C}"
+    }
+  ],
+  "DocumentGroupContainers": [
+    {
+      "Orientation": 0,
+      "VerticalTabListWidth": 256,
+      "DocumentGroups": [
+        {
+          "DockedWidth": 200,
+          "SelectedChildIndex": 0,
+          "Children": [
+            {
+              "$type": "Document",
+              "DocumentIndex": 0,
+              "Title": "ReferentielKbQuery.cshtml",
+              "DocumentMoniker": "D:\\Workspaces-All\\Workspace_CNR\\prj_github\\prj_net_cnr\\Projet1\\Pages\\ReferentielKbQuery.cshtml",
+              "RelativeDocumentMoniker": "Projet1\\Pages\\ReferentielKbQuery.cshtml",
+              "ToolTip": "D:\\Workspaces-All\\Workspace_CNR\\prj_github\\prj_net_cnr\\Projet1\\Pages\\ReferentielKbQuery.cshtml",
+              "RelativeToolTip": "Projet1\\Pages\\ReferentielKbQuery.cshtml",
+              "ViewState": "AgIAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAA==",
+              "Icon": "ae27a6b0-e345-4288-96df-5eaf394ee369.000759|",
+              "WhenOpened": "2026-12-30T16:05:46.301Z",
+              "EditorCaption": "",
+              "OwnerCaption": "%2"
+            },
+            {
+              "$type": "Document",
+              "DocumentIndex": 1,
+              "Title": "appsettings.json",
+              "DocumentMoniker": "D:\\Workspaces-All\\Workspace_CNR\\prj_github\\prj_net_cnr\\Projet1\\appsettings.json",
+              "RelativeDocumentMoniker": "Projet1\\appsettings.json",
+              "ToolTip": "D:\\Workspaces-All\\Workspace_CNR\\prj_github\\prj_net_cnr\\Projet1\\appsettings.json",
+              "RelativeToolTip": "Projet1\\appsettings.json",
+              "ViewState": "AgIAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAA==",
+              "Icon": "ae27a6b0-e345-4288-96df-5eaf394ee369.001642|",
+              "WhenOpened": "2026-12-30T16:05:41.436Z",
+              "EditorCaption": "",
+              "OwnerCaption": "%2"
+            },
+            {
+              "$type": "Document",
+              "DocumentIndex": 2,
+              "Title": "site.css",
+              "DocumentMoniker": "D:\\Workspaces-All\\Workspace_CNR\\prj_github\\prj_net_cnr\\Projet1\\wwwroot\\css\\site.css",
+              "RelativeDocumentMoniker": "Projet1\\wwwroot\\css\\site.css",
+              "ToolTip": "D:\\Workspaces-All\\Workspace_CNR\\prj_github\\prj_net_cnr\\Projet1\\wwwroot\\css\\site.css",
+              "RelativeToolTip": "Projet1\\wwwroot\\css\\site.css",
+              "ViewState": "AgIAABUAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAA==",
+              "Icon": "ae27a6b0-e345-4288-96df-5eaf394ee369.003000|",
+              "WhenOpened": "2026-12-30T16:05:31.25Z",
+              "EditorCaption": "",
+              "OwnerCaption": "%2"
+            }
+          ]
+        }
+      ]
+    }
+  ]
+}
